@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab portal · OpenLab</title>
+    <meta name="description" content="Requests sent to your lab.">
+    <!-- home.css styles the header, footer and shared pieces; pages.css adds this page's parts -->
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="../LOGIN/pages.css">
+    <!-- No "defer" here: portal.js checks the lab is signed in before the
+         page is drawn. data.js still comes first, since portal.js uses it. -->
+    <script src="../CATALOGUE/data.js"></script>
+    <script src="portal.js"></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ============================== HEADER ============================== -->
+<header id="site-header">
+    <a href="home.html" id="logo-link">
+        <img src="../Assets/darkmode.png" id="logo" alt="OpenLab">
+    </a>
+
+    <!-- Only shown on phones: opens and closes the menu -->
+    <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
+        <span class="bars" aria-hidden="true"></span>
+        <span class="sr-only">Menu</span>
+    </button>
+
+    <nav id="main-nav" aria-label="Main">
+        <ul id="header_tags">
+            <!-- Dropdown: opens on hover (computer) or on click/tap (any device) -->
+            <li class="dropdown">
+                <button class="dropdown-toggle" type="button" aria-expanded="false" aria-controls="labs-menu">
+                    LABS <span class="caret" aria-hidden="true">▾</span>
+                </button>
+                <div class="menu" id="labs-menu">
+                    <div class="menu-col">
+                        <p class="menu-heading">BROWSE BY TEST TYPE</p>
+                        <ul class="menu-links menu-links-2col">
+                            <li><a href="labs.html?category=mechanical">MECHANICAL TESTING</a></li>
+                            <li><a href="labs.html?category=materials">MATERIALS ANALYSIS</a></li>
+                            <li><a href="labs.html?category=microscopy">MICROSCOPY &amp; IMAGING</a></li>
+                            <li><a href="labs.html?category=thermal">THERMAL ANALYSIS</a></li>
+                            <li><a href="labs.html?category=electrical">ELECTRICAL TESTING</a></li>
+                            <li><a href="labs.html?category=surface">SURFACE &amp; COATINGS</a></li>
+                        </ul>
+                    </div>
+                    <div class="menu-col">
+                        <p class="menu-heading">DIRECTORY</p>
+                        <ul class="menu-links">
+                            <li><a href="labs.html">ALL LABS</a></li>
+                            <li><a href="home.html#how">HOW A REQUEST WORKS</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </li>
+            <li><a class="nav-link" href="home.html#how">HOW IT WORKS</a></li>
+            <li><a class="nav-link" href="../LOGIN/lab-login.html">FOR LABS</a></li>
+        </ul>
+
+        <div id="logs">
+            <a id="log" href="../LOGIN/login.html">SIGN IN</a>
+            <a id="start" class="btn" href="labs.html">START A REQUEST</a>
+        </div>
+    </nav>
+</header>
+
+<!-- ============================== MAIN ============================== -->
+<main id="main" class="page">
+    <section class="portal-bar">
+        <div>
+            <h1 class="page-title" id="lab-name">LAB PORTAL</h1>
+            <p class="lede" id="signed-in-as"></p>
+        </div>
+        <div class="portal-actions">
+            <button class="link-button" type="button" id="reset-demo">Reset demo data</button>
+            <button class="btn" type="button" id="sign-out">SIGN OUT</button>
+        </div>
+    </section>
+
+    <div class="portal">
+        <!-- Left: the inbox, split into tabs by what the lab needs to do -->
+        <section aria-label="Requests">
+            <div class="tabs" role="tablist" id="tabs"></div>
+            <ul class="inbox-list" id="inbox-list"></ul>
+        </section>
+
+        <!-- Right: the request you clicked on. aria-live announces changes to screen readers. -->
+        <section id="detail" aria-live="polite">
+            <p class="select-prompt">Choose a request to see its details.</p>
+        </section>
+    </div>
+</main>
+
+<!-- ============================== FOOTER ============================== -->
+<footer>
+    <div id="left_side">
+        <img src="../Assets/Light.png" id="logo2" alt="OpenLab">
+        <p>Pay labs to run the tests you can't do yourself.</p>
+        <p>123-456-789</p>
+        <p><a href="mailto:waqar.baig613@gmail.com">waqar.baig613@gmail.com</a></p>
+    </div>
+
+    <div id="right_side">
+        <div id="services">
+            <h3>SERVICES</h3>
+            <a href="labs.html">Find a lab</a>
+            <a href="home.html#how">How it works</a>
+            <a href="register.html">Create an account</a>
+            <a href="../LOGIN/lab-login.html">Lab portal</a>
+        </div>
+        <div id="test_types">
+            <h3>TEST TYPES</h3>
+            <a href="labs.html?category=mechanical">Mechanical testing</a>
+            <a href="labs.html?category=materials">Materials analysis</a>
+            <a href="labs.html?category=microscopy">Microscopy &amp; imaging</a>
+            <a href="labs.html?category=thermal">Thermal analysis</a>
+            <a href="labs.html?category=electrical">Electrical testing</a>
+            <a href="labs.html?category=surface">Surface &amp; coatings</a>
+        </div>
+    </div>
+
+    <p id="footer_note">A SOEN 287 course project. All labs are fictional and payments are simulated.</p>
+</footer>
+
+</body>
+</html>
