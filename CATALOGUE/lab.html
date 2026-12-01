@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labs · OpenLab</title>
+    <meta name="description" content="Browse labs that run mechanical, materials, thermal, electrical and surface tests.">
+    <!-- home.css styles the header, footer and shared pieces; pages.css adds this page's parts -->
+    <link rel="stylesheet" href="/HOMEPAGE/home.css">
+    <link rel="stylesheet" href="lab.css">
+    <!-- "defer" waits until the page has loaded, and keeps this order:
+         data.js first, since the other files use what it defines -->
+    <script src="data.js" defer></script>
+    <script src="script.js" defer></script>
+    <script src="labs.js" defer></script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ============================== HEADER ============================== -->
+<header id="site-header">
+    <a href="home.html" id="logo-link">
+        <img src="../Assets/darkmode.png" id="logo" alt="OpenLab">
+    </a>
+
+    <!-- Only shown on phones: opens and closes the menu -->
+    <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
+        <span class="bars" aria-hidden="true"></span>
+        <span class="sr-only">Menu</span>
+    </button>
+
+    <nav id="main-nav" aria-label="Main">
+        <ul id="header_tags">
+            <!-- Dropdown: opens on hover (computer) or on click/tap (any device) -->
+            <li class="dropdown">
+                <button class="dropdown-toggle" type="button" aria-expanded="false" aria-controls="labs-menu">
+                    LABS <span class="caret" aria-hidden="true">▾</span>
+                </button>
+                <div class="menu" id="labs-menu">
+                    <div class="menu-col">
+                        <p class="menu-heading">BROWSE BY TEST TYPE</p>
+                        <ul class="menu-links menu-links-2col">
+                            <li><a href="labs.html?category=mechanical">MECHANICAL TESTING</a></li>
+                            <li><a href="labs.html?category=materials">MATERIALS ANALYSIS</a></li>
+                            <li><a href="labs.html?category=microscopy">MICROSCOPY &amp; IMAGING</a></li>
+                            <li><a href="labs.html?category=thermal">THERMAL ANALYSIS</a></li>
+                            <li><a href="labs.html?category=electrical">ELECTRICAL TESTING</a></li>
+                            <li><a href="labs.html?category=surface">SURFACE &amp; COATINGS</a></li>
+                        </ul>
+                    </div>
+                    <div class="menu-col">
+                        <p class="menu-heading">DIRECTORY</p>
+                        <ul class="menu-links">
+                            <li><a href="labs.html">ALL LABS</a></li>
+                            <li><a href="home.html#how">HOW A REQUEST WORKS</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </li>
+            <li><a class="nav-link" href="home.html#how">HOW IT WORKS</a></li>
+            <li><a class="nav-link" href="../LOGIN/lab-login.html">FOR LABS</a></li>
+        </ul>
+
+        <div id="logs">
+            <a id="log" href="../LOGIN/login.html">SIGN IN</a>
+            <a id="start" class="btn" href="labs.html">START A REQUEST</a>
+        </div>
+    </nav>
+</header>
+
+<!-- ============================== MAIN ============================== -->
+<main id="main" class="page">
+    <section class="page-head">
+        <h1 class="page-title">LABS</h1>
+        <p class="lede">Every lab sets its own prices and can accept or decline your request.</p>
+    </section>
+
+    <div class="catalog">
+        <!-- <details> can be opened and closed by clicking its <summary>, with no JavaScript -->
+        <details class="filters" open>
+            <summary class="filters-title">FILTERS</summary>
+
+            <form class="filters-form" id="lab-filters" role="search">
+                <div class="field">
+                    <label for="filter-search">Search</label>
+                    <input id="filter-search" type="search" name="q" placeholder="Lab, test or instrument" autocomplete="off">
+                </div>
+
+                <fieldset class="filter-group">
+                    <legend>Test type</legend>
+                    <label class="check"><input type="checkbox" name="category" value="mechanical"> Mechanical testing</label>
+                    <label class="check"><input type="checkbox" name="category" value="materials"> Materials analysis</label>
+                    <label class="check"><input type="checkbox" name="category" value="microscopy"> Microscopy &amp; imaging</label>
+                    <label class="check"><input type="checkbox" name="category" value="thermal"> Thermal analysis</label>
+                    <label class="check"><input type="checkbox" name="category" value="electrical"> Electrical testing</label>
+                    <label class="check"><input type="checkbox" name="category" value="surface"> Surface &amp; coatings</label>
+                </fieldset>
+
+                <fieldset class="filter-group">
+                    <legend>Lab type</legend>
+                    <label class="check"><input type="checkbox" name="type" value="university"> University core facility</label>
+                    <label class="check"><input type="checkbox" name="type" value="independent"> Independent lab</label>
+                </fieldset>
+
+                <div class="field">
+                    <label for="filter-days">Turnaround</label>
+                    <select id="filter-days" name="days">
+                        <option value="">Any</option>
+                        <option value="5">5 days or less</option>
+                        <option value="10">10 days or less</option>
+                    </select>
+                </div>
+
+                <!-- type="reset" clears every field in the form, with no JavaScript -->
+                <button class="link-button" type="reset">Clear filters</button>
+            </form>
+        </details>
+
+        <section aria-labelledby="results-count">
+            <div class="catalog-toolbar">
+                <!-- aria-live makes screen readers announce the new count when it changes -->
+                <p class="results-count" id="results-count" aria-live="polite">6 labs</p>
+                <label class="sort">
+                    Sort by
+                    <span class="field">
+                        <select id="sort-labs">
+                            <option value="recommended">Recommended</option>
+                            <option value="price">Lowest starting price</option>
+                            <option value="days">Fastest turnaround</option>
+                        </select>
+                    </span>
+                </label>
+            </div>
+
+            <!-- labs.js fills this with one card per lab -->
+            <div class="lab-grid" id="lab-grid"></div>
+            <p class="empty" id="no-results" hidden></p>
+        </section>
+    </div>
+</main>
+
+<!-- ============================== FOOTER ============================== -->
+<footer>
+    <div id="left_side">
+        <img src="../Assets/Light.png" id="logo2" alt="OpenLab">
+        <p>Pay labs to run the tests you can't do yourself.</p>
+        <p>123-456-789</p>
+        <p><a href="mailto:waqar.baig613@gmail.com">waqar.baig613@gmail.com</a></p>
+    </div>
+
+    <div id="right_side">
+        <div id="services">
+            <h3>SERVICES</h3>
+            <a href="labs.html">Find a lab</a>
+            <a href="home.html#how">How it works</a>
+            <a href="register.html">Create an account</a>
+            <a href="../LOGIN/lab-login.html">Lab portal</a>
+        </div>
+        <div id="test_types">
+            <h3>TEST TYPES</h3>
+            <a href="labs.html?category=mechanical">Mechanical testing</a>
+            <a href="labs.html?category=materials">Materials analysis</a>
+            <a href="labs.html?category=microscopy">Microscopy &amp; imaging</a>
+            <a href="labs.html?category=thermal">Thermal analysis</a>
+            <a href="labs.html?category=electrical">Electrical testing</a>
+            <a href="labs.html?category=surface">Surface &amp; coatings</a>
+        </div>
+    </div>
+
+    <p id="footer_note">A SOEN 287 course project. All labs are fictional and payments are simulated.</p>
+</footer>
+
+</body>
+</html>
