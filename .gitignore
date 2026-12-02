@@ -1,6 +1,4 @@
-# ======================================================================
 # Files Git should never upload
-# ======================================================================
 
 # The virtual environment: every installed package. Anyone can rebuild it
 # with "pip install -r requirements.txt", so it's never committed.

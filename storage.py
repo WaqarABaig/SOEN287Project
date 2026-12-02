@@ -19,9 +19,10 @@ DATA_DIR = os.path.join(BASE_DIR, "data")
 SEED_DIR = os.path.join(DATA_DIR, "seed")
 FILES = ("labs", "users", "requests")
 
-# Flask can answer two requests at the same time (one thread each). Without
-# a lock, two requests could read the file, both add a request, and the
-# second save would erase the first one. The lock makes one wait for the other.
+"""Flask can answer two requests at the same time (one thread each). Without
+a lock, two requests could read the file, both add a request, and the
+second save would erase the first one. The lock makes one wait for the other.
+"""
 _lock = threading.Lock()
 
 
@@ -61,7 +62,7 @@ def _write(name, data):
     os.replace(temp, _path(name))
 
 
-# ---------- Labs (read only) ----------
+"""Labs (read only)"""
 
 def load_labs():
     return _read("labs")
@@ -72,7 +73,7 @@ def find_lab(lab_id):
     return next((lab for lab in load_labs() if lab["id"] == lab_id), None)
 
 
-# ---------- Users ----------
+"""Users"""
 
 def load_users():
     return _read("users")
@@ -97,7 +98,7 @@ def add_user(user):
     return user
 
 
-# ---------- Requests ----------
+"""Requests"""
 
 def load_requests():
     return _read("requests")
