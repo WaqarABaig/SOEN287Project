@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+{#
+    base.html: the frame every page shares (template inheritance, Chapter 9.2).
+    It holds the <head>, the header and the footer, written once. Each page
+    starts with {% extends "base.html" %} and fills in only the blocks it
+    needs: title, description, styles, content and scripts.
+
+    {{ ... }} prints a value, escaped: < becomes &lt;, so text typed by users
+    can never run as HTML (XSS). {% ... %} runs logic like if and for.
+
+    Links to pages that aren't built in Flask yet point to "#" for now.
+    Each one switches to url_for(...) when its page is added.
+#}
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}OpenLab{% endblock %}</title>
+    <meta name="author" content="Waqar Abbas Baig">
+    <meta name="description" content="{% block description %}Pay labs to run the tests you can't do yourself.{% endblock %}">
+
+    <!-- url_for('static', filename=...) builds the path to a file in static/,
+         so paths can't break the way ../ and / paths did before -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    {% block styles %}
+    <!-- Each page adds its own stylesheet here -->
+    {% endblock %}
+
+    <!-- defer: download now, run after the page has been read -->
+    <script src="{{ url_for('static', filename='js/header.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+</head>
+<body>
+
+<!-- Appears when you press Tab, so keyboard users can skip the menu -->
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- Header -->
+<header id="site-header">
+    <a href="{{ url_for('home') }}" id="logo-link">
+        <img src="{{ url_for('static', filename='images/darkmode.png') }}" id="logo" alt="OpenLab">
+    </a>
+
+    <!-- Only shown on phones: opens and closes the menu -->
+    <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
+        <span class="bars" aria-hidden="true"></span>
+        <span class="sr-only">Menu</span>
+    </button>
+
+    <nav id="main-nav" aria-label="Main">
+        <ul id="header_tags">
+            <!-- Dropdown: opens on hover (mouse) or on click/tap (header.js) -->
+            <li class="dropdown">
+                <button class="dropdown-toggle" type="button" aria-expanded="false" aria-controls="labs-menu">
+                    LABS <span class="caret" aria-hidden="true">▾</span>
+                </button>
+                <div class="menu" id="labs-menu">
+                    <div class="menu-col">
+                        <p class="menu-heading">BROWSE BY TEST TYPE</p>
+                        <ul class="menu-links menu-links-2col">
+                            <!-- One link per test type -->
+                            {% for key, name in CATEGORIES.items() %}
+                            <li><a href="#">{{ name | upper }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="menu-col">
+                        <p class="menu-heading">DIRECTORY</p>
+                        <ul class="menu-links">
+                            <li><a href="#">ALL LABS</a></li>
+                            <li><a href="{{ url_for('home', _anchor='how') }}">HOW A REQUEST WORKS</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </li>
+            <li><a class="nav-link" href="{{ url_for('home', _anchor='how') }}">HOW IT WORKS</a></li>
+            <li><a class="nav-link" href="#">FOR LABS</a></li>
+        </ul>
+
+        <div id="logs">
+            <a id="log" href="#">SIGN IN</a>
+            <a id="start" class="btn" href="#">START A REQUEST</a>
+        </div>
+    </nav>
+</header>
+
+{% block hero %}{% endblock %}
+
+<main id="main" class="{% block main_class %}page{% endblock %}">
+    {% block flashes %}
+    <!-- Messages saved with flash() in app.py, shown once after a redirect
+         ("Request sent", "You're signed out"...) -->
+    {% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+    <p class="banner" role="status">{{ message }}</p>
+    {% endfor %}
+    {% endwith %}
+    {% endblock %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer>
+    <div id="left_side">
+        <img src="{{ url_for('static', filename='images/Light.png') }}" id="logo2" alt="OpenLab">
+        <p>Pay labs to run the tests you can't do yourself.</p>
+        <p>123-456-789</p>
+        <p><a href="mailto:waqar.baig613@gmail.com">waqar.baig613@gmail.com</a></p>
+    </div>
+
+    <div id="right_side">
+        <div id="services">
+            <h3>SERVICES</h3>
+            <a href="#">Find a lab</a>
+            <a href="{{ url_for('home', _anchor='how') }}">How it works</a>
+            <a href="#">Create an account</a>
+            <a href="#">Lab portal</a>
+        </div>
+        <div id="test_types">
+            <h3>TEST TYPES</h3>
+            {% for key, name in CATEGORIES.items() %}
+            <a href="#">{{ name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <p id="footer_note">A SOEN 287 course project. All labs are fictional and payments are simulated.</p>
+</footer>
+
+</body>
+</html>
+
