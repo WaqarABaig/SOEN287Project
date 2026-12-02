@@ -1,0 +1,29 @@
+# ======================================================================
+# Files Git should never upload
+# ======================================================================
+
+# The virtual environment: every installed package. Anyone can rebuild it
+# with "pip install -r requirements.txt", so it's never committed.
+venv/
+.venv/
+
+# Compiled Python files, made automatically when the code runs
+__pycache__/
+*.pyc
+
+# Secrets: the SECRET_KEY that signs session cookies
+.env
+
+# The data files the app writes while it runs: real accounts (with password
+# hashes) and requests. data/seed/ holds the sample data, which is committed;
+# the app copies it here the first time it runs.
+data/labs.json
+data/users.json
+data/requests.json
+data/*.tmp
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
