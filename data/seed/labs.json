@@ -1,0 +1,235 @@
+[
+  {
+    "id": "northshore",
+    "type": "university",
+    "city": "Montréal",
+    "name": "Northshore Materials Characterization Facility",
+    "summary": "A shared university facility for identifying what materials are made of and how they're structured, open to outside clients between research projects.",
+    "categories": [
+      "materials",
+      "microscopy"
+    ],
+    "instruments": [
+      "X-ray diffractometer",
+      "FTIR spectrometer",
+      "Scanning electron microscope with EDS",
+      "Optical microscope, 5x to 100x"
+    ],
+    "tests": [
+      {
+        "name": "XRD phase identification",
+        "category": "materials",
+        "from_cents": 18000,
+        "days": 7
+      },
+      {
+        "name": "FTIR polymer identification",
+        "category": "materials",
+        "from_cents": 12000,
+        "days": 5
+      },
+      {
+        "name": "SEM imaging with EDS composition",
+        "category": "microscopy",
+        "from_cents": 32000,
+        "days": 10
+      }
+    ],
+    "sample_instructions": "Drop off at the facility's reception, weekdays 9 to 4, or mail it with the request ID written on the package."
+  },
+  {
+    "id": "atwater",
+    "type": "independent",
+    "city": "Montréal",
+    "name": "Atwater Mechanical Test Lab",
+    "summary": "Tensile, compression and fatigue testing for plastics, metals and 3D-printed parts, with fixtures for small and odd-shaped samples.",
+    "categories": [
+      "mechanical",
+      "thermal"
+    ],
+    "instruments": [
+      "50 kN universal testing machine",
+      "Servo-hydraulic fatigue frame",
+      "Shore and Rockwell hardness testers",
+      "Environmental chamber, -40 to 150 °C"
+    ],
+    "tests": [
+      {
+        "name": "Tensile test (ASTM D638 / E8)",
+        "category": "mechanical",
+        "from_cents": 9500,
+        "days": 4
+      },
+      {
+        "name": "Compression test",
+        "category": "mechanical",
+        "from_cents": 9000,
+        "days": 4
+      },
+      {
+        "name": "Fatigue test, up to 1 million cycles",
+        "category": "mechanical",
+        "from_cents": 65000,
+        "days": 14
+      },
+      {
+        "name": "Thermal cycling",
+        "category": "thermal",
+        "from_cents": 30000,
+        "days": 12
+      }
+    ],
+    "sample_instructions": "Mail samples or drop them off at the loading door. Label each specimen with a number that matches your request."
+  },
+  {
+    "id": "rivesud",
+    "type": "independent",
+    "city": "Longueuil",
+    "name": "Rive-Sud Surface Analysis",
+    "summary": "Measures coatings, roughness and surface finish, from paint thickness to the texture of machined parts.",
+    "categories": [
+      "surface",
+      "microscopy"
+    ],
+    "instruments": [
+      "Stylus profilometer",
+      "Optical 3D surface profiler",
+      "Coating thickness gauge",
+      "Digital microscope"
+    ],
+    "tests": [
+      {
+        "name": "Surface roughness (Ra, Rz)",
+        "category": "surface",
+        "from_cents": 8000,
+        "days": 3
+      },
+      {
+        "name": "Coating thickness",
+        "category": "surface",
+        "from_cents": 7500,
+        "days": 3
+      },
+      {
+        "name": "Digital microscopy of defects",
+        "category": "microscopy",
+        "from_cents": 11000,
+        "days": 5
+      }
+    ],
+    "sample_instructions": "Mail samples in a padded envelope, and protect the surface you want measured."
+  },
+  {
+    "id": "plateau",
+    "type": "independent",
+    "city": "Montréal",
+    "name": "Plateau Electronics Test Bench",
+    "summary": "Electrical characterization for hardware startups: resistivity, insulation, and how boards behave when they heat up.",
+    "categories": [
+      "electrical",
+      "thermal"
+    ],
+    "instruments": [
+      "Four-point probe",
+      "Insulation resistance tester",
+      "Precision LCR meter",
+      "Thermal imaging camera"
+    ],
+    "tests": [
+      {
+        "name": "Sheet resistance (four-point probe)",
+        "category": "electrical",
+        "from_cents": 8500,
+        "days": 3
+      },
+      {
+        "name": "Insulation resistance and dielectric strength",
+        "category": "electrical",
+        "from_cents": 14000,
+        "days": 6
+      },
+      {
+        "name": "Thermal imaging under load",
+        "category": "thermal",
+        "from_cents": 12000,
+        "days": 4
+      }
+    ],
+    "sample_instructions": "Drop off boards in anti-static bags with a short note on how to power them."
+  },
+  {
+    "id": "montroyal",
+    "type": "university",
+    "city": "Montréal",
+    "name": "Mont-Royal Thermal Analysis Core",
+    "summary": "A university core facility for how materials respond to heat: melting points, glass transitions and decomposition.",
+    "categories": [
+      "thermal",
+      "materials"
+    ],
+    "instruments": [
+      "Differential scanning calorimeter (DSC)",
+      "Thermogravimetric analyzer (TGA)",
+      "Dynamic mechanical analyzer (DMA)"
+    ],
+    "tests": [
+      {
+        "name": "DSC: melting and glass transition",
+        "category": "thermal",
+        "from_cents": 15000,
+        "days": 8
+      },
+      {
+        "name": "TGA: decomposition and filler content",
+        "category": "thermal",
+        "from_cents": 14000,
+        "days": 8
+      },
+      {
+        "name": "DMA: stiffness vs. temperature",
+        "category": "materials",
+        "from_cents": 26000,
+        "days": 12
+      }
+    ],
+    "sample_instructions": "Only a few milligrams are needed. Mail samples in a labelled vial or sealed bag."
+  },
+  {
+    "id": "saintlaurent",
+    "type": "university",
+    "city": "Laval",
+    "name": "Saint-Laurent Composites Lab",
+    "summary": "Testing for fibre-reinforced composites and adhesives, from flexural strength to how well two parts stay bonded.",
+    "categories": [
+      "mechanical",
+      "surface"
+    ],
+    "instruments": [
+      "100 kN universal testing machine",
+      "Three- and four-point bend fixtures",
+      "Lap-shear fixtures",
+      "Ultrasonic C-scan"
+    ],
+    "tests": [
+      {
+        "name": "Flexural test (ASTM D790)",
+        "category": "mechanical",
+        "from_cents": 11000,
+        "days": 6
+      },
+      {
+        "name": "Adhesive lap-shear strength",
+        "category": "mechanical",
+        "from_cents": 12500,
+        "days": 6
+      },
+      {
+        "name": "Ultrasonic scan for delamination",
+        "category": "surface",
+        "from_cents": 22000,
+        "days": 9
+      }
+    ],
+    "sample_instructions": "Mail or drop off panels and coupons. Large panels can be cut on site for an extra fee."
+  }
+]

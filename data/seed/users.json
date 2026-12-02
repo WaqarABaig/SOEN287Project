@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "role": "customer",
+    "name": "Alex Tremblay",
+    "email": "alex@example.com",
+    "organization": "Brightloop Robotics",
+    "lab_id": null,
+    "password_hash": "$2b$12$/P46D1UrwOemhtUa13OtI.IPL.BhmBPQjhzpgk1jwlHB9uuXM81vO"
+  },
+  {
+    "id": 2,
+    "role": "lab",
+    "name": "Atwater lab manager",
+    "email": "atwater@example.com",
+    "organization": "",
+    "lab_id": "atwater",
+    "password_hash": "$2b$12$.uGFPQS5xar3Rf7YHEsWi.VoPCvQYRkhcZECDepoVtE25tprEZ3jS"
+  },
+  {
+    "id": 3,
+    "role": "lab",
+    "name": "Northshore facility manager",
+    "email": "northshore@example.com",
+    "organization": "",
+    "lab_id": "northshore",
+    "password_hash": "$2b$12$/gVMhWGCJDJ4yZScgJFdPOwJPIXlkn9OVlwT4JJY3xwnzc19.9NF2"
+  },
+  {
+    "id": 4,
+    "role": "customer",
+    "name": "Sam Okafor",
+    "email": "sam@example.com",
+    "organization": "Concordia Formula team",
+    "lab_id": null,
+    "password_hash": "$2b$12$fmVVwMKKLeqCZUkxBFP3gO40VlDLdwttjEkRSAcHnnxqFS7haf.te"
+  },
+  {
+    "id": 5,
+    "role": "customer",
+    "name": "Priya Nair",
+    "email": "priya@example.com",
+    "organization": "Northpeak Outdoor Gear",
+    "lab_id": null,
+    "password_hash": "$2b$12$kfub4iFAe8LCvdRiDQ/VVezBazlg0flunAXAeaIULR6GFTBIZ1qWu"
+  }
+]
