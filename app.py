@@ -48,6 +48,15 @@ app.config.update(
 
 storage.ensure_data_files()
 
+CATEGORY_IMAGES = {
+    "mechanical": "mechanical.png",
+    "materials": "material.png",
+    "microscopy": "microscope.png",
+    "thermal": "temperature.png",
+    "electrical": "electrical.png",
+    "surface": "surface.png",
+}
+
 
 """2. Things every page and template can use"""
 
@@ -69,14 +78,47 @@ def template_helpers():
     }
 
 
+@app.template_filter("money")
+def money(cents):
+    """{{ 123456 | money }} shows $1,234.56. Money is stored in cents."""
+    if cents is None:
+        return "—"
+    return f"${cents // 100:,}.{cents % 100:02d}"
+
+
+@app.template_filter("money_short")
+def money_short(cents):
+    """{{ 9000 | money_short }} shows $90 (no cents when there are none)."""
+    return f"${cents // 100:,}" if cents % 100 == 0 else money(cents)
+
+
+def starting_price(lab):
+    return min(test["from_cents"] for test in lab["tests"])
+
+
+def fastest_days(lab):
+    return min(test["days"] for test in lab["tests"])
+
+
+def lab_card(lab):
+    """The values a lab card shows, used by the home page and the catalogue."""
+    return {**lab, "from_cents": starting_price(lab), "fastest_days": fastest_days(lab)}
+
+
 """3. Public pages"""
 
 @app.route("/")
 def home():
-    """For now the home page is just the shared frame from base.html:
-    the header and the footer. The page's own content comes next.
-    """
-    return render_template("base.html")
+    labs = storage.load_labs()
+    """For each test type: how many labs offer it, and the lowest price"""
+    types = []
+    for key, name in CATEGORIES.items():
+        prices = [t["from_cents"] for lab in labs for t in lab["tests"] if t["category"] == key]
+        lab_count = sum(1 for lab in labs if key in lab["categories"])
+        types.append({"key": key, "name": name, "image": CATEGORY_IMAGES[key],
+                      "lab_count": lab_count, "from_cents": min(prices) if prices else None})
+    featured = [lab_card(lab) for lab in labs if lab["id"] in ("northshore", "atwater", "rivesud")]
+    return render_template("home.html", types=types, featured=featured, lab_count=len(labs))
 
 
 if __name__ == "__main__":

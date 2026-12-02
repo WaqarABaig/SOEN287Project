@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{#
+    home.html: the public landing page (no sign-in needed).
+    The route home() in app.py passes:
+        types     one entry per test type, with its lab count and lowest price
+        featured  three labs to show at the bottom
+    Links to pages that aren't built yet point to "#" for now.
+#}
+
+{% block title %}OpenLab{% endblock %}
+{% block description %}Pay labs to run the tests you can't do yourself. A SOEN 287 project.{% endblock %}
+
+{# The home page only needs home.css (already in base.html), not pages.css #}
+{% block styles %}{% endblock %}
+
+{# The home page has no top padding: the video goes under the header #}
+{% block main_class %}{% endblock %}
+
+{% block hero %}
+<!-- Hero
+     The full-screen video with the headline on top. Muted and playsinline,
+     because phones only autoplay silent videos that play inside the page. -->
+<section id="hero">
+    <video src="{{ url_for('static', filename='images/Video.mp4') }}" autoplay muted loop playsinline id="video" aria-hidden="true"></video>
+    <!-- A dark gradient over the video so the white text stays readable -->
+    <div class="shade" aria-hidden="true"></div>
+
+    <div class="overlay">
+        {# Messages like "You're signed out" show here, above the headline #}
+        {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+        <p class="banner banner-hero" role="status">{{ message }}</p>
+        {% endfor %}
+        {% endwith %}
+        <h1 id="Front">TEST IT ON REAL INSTRUMENTS</h1>
+        <p id="description">Pay labs to run the tests you can't do yourself.<br>
+            Send your request, get a price up front, and follow it until the results arrive.</p>
+        <div class="hero-actions">
+            <a id="hello" class="btn" href="#">FIND LABS</a>
+            <a class="btn btn-ghost" href="#how">HOW IT WORKS</a>
+        </div>
+    </div>
+
+    <a class="scroll-cue" href="#types">SCROLL <span aria-hidden="true">↓</span></a>
+</section>
+{% endblock %}
+
+{# The messages are already shown in the hero, so not again in <main> #}
+{% block flashes %}{% endblock %}
+
+{% block content %}
+<!-- Test types
+     Each tile will link to the labs page with that test type ticked.
+     The counts and prices are worked out from labs.json in app.py, so
+     they're always right when a lab or price changes. -->
+<section class="section" id="types" aria-labelledby="types-title">
+    <div class="section-head">
+        <h2 class="section-title" id="types-title">BROWSE BY TEST TYPE</h2>
+        <a class="text-link" href="#">ALL {{ lab_count }} LABS →</a>
+    </div>
+
+    <ul class="type-grid">
+        {% for type in types %}
+        <li>
+            <a class="type-tile" href="#">
+                <img src="{{ url_for('static', filename='images/' ~ type.image) }}" alt="">
+                <h3 class="type-name">{{ type.name | upper }}</h3>
+                <p class="type-meta">
+                    {{ type.lab_count }} lab{{ "s" if type.lab_count != 1 }}
+                    {% if type.from_cents %} · from {{ type.from_cents | money_short }}{% endif %}
+                </p>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+
+<!-- How a request works
+     An ordered list, because the steps happen in order. The big numbers are
+     hidden from screen readers so they don't hear "1, 01". -->
+<section class="section section-ruled" id="how" aria-labelledby="how-title">
+    <div class="section-head">
+        <h2 class="section-title" id="how-title">HOW A REQUEST WORKS</h2>
+    </div>
+    <ol class="steps">
+        <li class="step">
+            <span class="step-number" aria-hidden="true">01</span>
+            <h3 class="step-title">SEND YOUR REQUEST</h3>
+            <p>Pick a lab, choose the test, describe your sample and say when you need the results.</p>
+        </li>
+        <li class="step">
+            <span class="step-number" aria-hidden="true">02</span>
+            <h3 class="step-title">GET A QUOTE</h3>
+            <p>The lab replies with a fixed price and turnaround. Nothing is charged until you accept.</p>
+        </li>
+        <li class="step">
+            <span class="step-number" aria-hidden="true">03</span>
+            <h3 class="step-title">ACCEPT AND SEND YOUR SAMPLE</h3>
+            <p>Your payment is held by OpenLab. Drop off or mail your sample using the lab's instructions.</p>
+        </li>
+        <li class="step">
+            <span class="step-number" aria-hidden="true">04</span>
+            <h3 class="step-title">RECEIVE YOUR RESULTS</h3>
+            <p>The lab posts a summary of the results to your dashboard. Only then is the lab paid.</p>
+        </li>
+    </ol>
+</section>
+
+<!-- Featured labs -->
+<section class="section section-ruled" id="featured" aria-labelledby="featured-title">
+    <div class="section-head">
+        <h2 class="section-title" id="featured-title">LABS TAKING REQUESTS</h2>
+        <a class="text-link" href="#">SEE EVERY LAB →</a>
+    </div>
+    <div class="lab-grid">
+        {% for lab in featured %}
+        {% include "_lab_card.html" %}
+        {% endfor %}
+    </div>
+</section>
+
+<!-- For labs -->
+<section class="statement" id="for-labs" aria-labelledby="labs-title">
+    <h2 class="statement-title" id="labs-title">RUN A LAB? FILL THE HOURS BETWEEN PROJECTS.</h2>
+    <p>List the tests you already run. Requests arrive in one inbox with the method, sample and deadline
+        filled in. You set the price, and you can decline anything.</p>
+    <a class="btn" href="#">OPEN THE LAB PORTAL</a>
+</section>
+{% endblock %}
