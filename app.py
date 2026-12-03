@@ -6,6 +6,7 @@ The file is organised in sections:
     1. Setup and settings
     2. Things every page and template can use
     3. Public pages (no sign-in needed)
+    4. Error pages
 """
 import os
 import secrets
@@ -135,6 +136,38 @@ def lab_page(lab_id):
     if lab is None:
         abort(404)
     return render_template("lab.html", lab=lab_card(lab))
+
+
+"""4. Error pages"""
+
+"""The app never shows Python's error page to visitors: every error becomes
+a normal page with the site's header and a way back.
+"""
+
+ERRORS = {
+    400: ("Something was wrong with that request", "Go back, reload the page and try again."),
+    403: ("Not available to this account", "This page is for a different kind of account."),
+    404: ("Page not found", "This page doesn't exist, or you don't have access to it."),
+    405: ("That didn't work", "This address can't be used that way."),
+    413: ("Too large", "What you sent is too big. Try something smaller."),
+    500: ("Something went wrong on our side", "Try again in a moment."),
+}
+
+
+@app.errorhandler(400)
+@app.errorhandler(403)
+@app.errorhandler(404)
+@app.errorhandler(405)
+@app.errorhandler(413)
+@app.errorhandler(500)
+def error_page(error):
+    code = getattr(error, "code", 500)
+    title, message = ERRORS.get(code, ERRORS[500])
+    """A specific message given with abort(400, description=...) wins"""
+    description = getattr(error, "description", "")
+    if code == 400 and description and "browser (or proxy)" not in description:
+        message = description
+    return render_template("error.html", code=code, title=title, message=message), code
 
 
 if __name__ == "__main__":

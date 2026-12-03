@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{#
+    error.html: every error page (400, 403, 404, 405, 413, 500), from
+    error_page() in app.py. Visitors never see Python's own error page.
+#}
+
+{% block title %}{{ title }} · OpenLab{% endblock %}
+
+{% block content %}
+<section class="not-found">
+    <p class="muted">Error {{ code }}</p>
+    <h1 class="page-title">{{ title | upper }}</h1>
+    <p class="lede">{{ message }}</p>
+    <a class="btn" href="{{ url_for('home') }}">GO TO THE HOME PAGE</a>
+</section>
+{% endblock %}
