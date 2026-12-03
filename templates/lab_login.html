@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import field, password %}
+{% from "macros.html" import field, password, csrf %}
 
 {#
     lab_login.html: lab sign-in, at /lab/login. Same route function as the
@@ -25,6 +25,7 @@
     <p class="lede">Sign in to see requests sent to your lab.</p>
 
     <form class="form" method="POST" action="{{ url_for('lab_login', next=next_page or None) }}" novalidate>
+        {{ csrf() }}
         {% if form_error %}
         <p class="form-error" role="alert">{{ form_error }}</p>
         {% endif %}

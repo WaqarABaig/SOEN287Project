@@ -76,8 +76,15 @@ CATEGORIES = {
 
 @app.before_request
 def before_every_request():
-    """Runs before every route: loads the signed-in user into g.user."""
+    """Runs before every route: loads the signed-in user into g.user, and
+    checks the CSRF token on every form that changes something (POST)."""
     auth.load_current_user()
+    if request.method == "POST":
+        auth.check_csrf()
+
+
+"""csrf_token() is a global so the macros in macros.html can use it too"""
+app.jinja_env.globals["csrf_token"] = auth.csrf_token
 
 
 @app.context_processor

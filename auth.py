@@ -6,6 +6,7 @@ read that cookie but can't change it, because it's signed with SECRET_KEY,
 which only the server knows. Only the id and role go in the session, never
 a password.
 """
+import secrets
 from functools import wraps
 
 import bcrypt
@@ -97,3 +98,30 @@ def is_safe_next(target):
         and not target.startswith("//")
         and "\\" not in target
     )
+
+
+"""CSRF protection
+The session cookie is sent automatically with every request to this site,
+even one started by another site's hidden form ("cross-site request
+forgery"). SameSite=Lax (set in app.py) already blocks most of that. As a
+second layer, every form includes a random token that's also stored in the
+session. Another site can't read the token, so it can't make a valid form.
+"""
+
+def csrf_token():
+    """The current session's token, made the first time it's needed.
+    Templates call this as {{ csrf_token() }} inside every POST form."""
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_hex(32)
+    return session["csrf_token"]
+
+
+def check_csrf():
+    """Runs before every POST request (see app.py)."""
+    sent = request.form.get("csrf_token", "")
+    expected = session.get("csrf_token", "")
+    """compare_digest takes the same time whether the first or last character
+    differs, so an attacker can't guess the token one character at a time
+    """
+    if not expected or not secrets.compare_digest(sent, expected):
+        abort(400, description="This form expired. Go back, reload the page and try again.")

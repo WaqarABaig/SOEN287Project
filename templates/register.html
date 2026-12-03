@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import field, password %}
+{% from "macros.html" import field, password, csrf %}
 
 {#
     register.html: create a customer account, at /register.
@@ -26,6 +26,7 @@
     <p class="lede">Request tests from any lab and follow them to the results.</p>
 
     <form class="form" method="POST" action="{{ url_for('register', next=next_page or None) }}" novalidate>
+        {{ csrf() }}
         {{ field("name", "Full name", values, errors, attrs='autocomplete="name" maxlength="80"') }}
         {{ field("organization", "Company, team or school", values, errors, optional=True, attrs='autocomplete="organization" maxlength="100"') }}
         {{ field("email", "Email", values, errors, type="email", attrs='autocomplete="email" maxlength="120"') }}

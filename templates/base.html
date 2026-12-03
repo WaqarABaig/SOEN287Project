@@ -88,6 +88,7 @@
                  lab portal pages once they're built. Signing out changes
                  something, so it's a POST form, not a link. -->
             <form method="POST" action="{{ url_for('logout') }}" style="display: contents">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button id="log" type="submit" style="background: none; border: 0; font-family: inherit; font-size: inherit; cursor: pointer">SIGN OUT</button>
             </form>
             {% else %}

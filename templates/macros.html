@@ -46,3 +46,8 @@ aria-invalid="{{ 'true' if errors.get(name) else 'false' }}"
     {{ error(name, errors) }}
 </div>
 {%- endmacro %}
+
+{# The hidden CSRF token every POST form needs (see auth.py) #}
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}

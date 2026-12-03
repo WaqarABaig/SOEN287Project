@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import field, password %}
+{% from "macros.html" import field, password, csrf %}
 
 {#
     login.html: customer sign-in, at /login.
@@ -30,6 +30,7 @@
          novalidate: the server's messages show under each field instead of
          the browser's pop-ups (every value is checked on the server anyway). -->
     <form class="form" method="POST" action="{{ url_for('login', next=next_page or None) }}" novalidate>
+        {{ csrf() }}
         {% if form_error %}
         <!-- role="alert": screen readers read it out when the page loads -->
         <p class="form-error" role="alert">{{ form_error }}</p>
