@@ -7,11 +7,12 @@ The file is organised in sections:
     2. Things every page and template can use
     3. Public pages (no sign-in needed)
     4. Accounts: register, sign in, sign out
-    5. Error pages
+    5. Customer pages: request a test
+    6. Error pages
 """
 import os
 import secrets
-from datetime import timedelta
+from datetime import date, timedelta
 
 from flask import Flask, abort, flash, g, redirect, render_template, request, url_for
 
@@ -236,7 +237,41 @@ def logout():
     return redirect(url_for("lab_login" if was_lab else "home"))
 
 
-"""5. Error pages"""
+"""5. Customer pages"""
+
+@app.route("/labs/<lab_id>/request", methods=["GET", "POST"])
+@auth.login_required("customer")
+def new_request(lab_id):
+    lab = storage.find_lab(lab_id)
+    if lab is None:
+        abort(404)
+    values = {"quantity": "1", "organization": g.user.get("organization", "")}
+    errors = {}
+
+    if request.method == "POST":
+        values, clean, errors = validation.validate_request(request.form, lab)
+        if not errors:
+            """customer_id always comes from the session, never from the form."""
+            saved = storage.add_request({
+                **clean,
+                "lab_id": lab["id"],
+                "customer_id": g.user["id"],
+                "status": "requested",
+                "received": date.today().isoformat(),
+                "quote": None,
+                "note": "",
+                "results": "",
+                "declined_by": None,
+                "decline_reason": "",
+            })
+            flash(f"Request #{saved['id']} sent to {lab['name']}. The lab will reply with a quote.")
+            return redirect(url_for("lab_page", lab_id=lab["id"]))
+
+    return render_template("request_form.html", lab=lab, values=values, errors=errors,
+                           editing=None, earliest=(date.today() + timedelta(days=1)).isoformat())
+
+
+"""6. Error pages"""
 
 """The app never shows Python's error page to visitors: every error becomes
 a normal page with the site's header and a way back.

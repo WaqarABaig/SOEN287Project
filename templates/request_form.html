@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "macros.html" import field, error, invalid, csrf %}
+
+{#
+    request_form.html: request a test, or change one that hasn't been quoted.
+        /labs/<lab_id>/request     new request    (route new_request)
+        /requests/<id>/edit        edit request   (route edit_request, editing = the request)
+    Only signed-in customers reach this page (@login_required("customer")).
+#}
+
+{% block title %}{{ "Edit request" if editing else "Request a test" }} · {{ lab.name }} · OpenLab{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/forms.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1 class="page-title">{{ "EDIT YOUR REQUEST" if editing else "REQUEST A TEST" }}</h1>
+    <p class="lede">From <a href="{{ url_for('lab_page', lab_id=lab.id) }}">{{ lab.name }}</a>. You'll get a fixed quote before paying anything.</p>
+</section>
+
+<div class="request-layout">
+    <!-- Left: the form
+         The same template is used for both routes; only the action changes. -->
+    <form class="form" method="POST" novalidate
+          action="{{ url_for('edit_request', request_id=editing.id) if editing else url_for('new_request', lab_id=lab.id) }}">
+        {{ csrf() }}
+
+        <div class="field">
+            <label for="test">Test</label>
+            <!-- The value is the test's position in this lab's list. The server
+                 looks the test up itself, so nobody can invent a test or a price. -->
+            <select id="test" name="test" {{ invalid("test", errors) }} aria-describedby="test-error">
+                <option value="">Choose a test</option>
+                {% for test in lab.tests %}
+                <option value="{{ loop.index0 }}" {% if values.get("test") == loop.index0 | string %}selected{% endif %}>
+                    {{ test.name }} (from {{ test.from_cents | money_short }}, about {{ test.days }} days)
+                </option>
+                {% endfor %}
+            </select>
+            {{ error("test", errors) }}
+        </div>
+
+        {{ field("material", "Material", values, errors, attrs='maxlength="120" placeholder="e.g. PETG, 3D printed, 60% infill"') }}
+
+        <!-- Two fields side by side (one column on phones) -->
+        <div class="field-row">
+            {{ field("quantity", "Number of samples", values, errors, type="number", attrs='min="1" max="100" step="1" inputmode="numeric"') }}
+            {# min: the date picker starts at tomorrow; the server checks typed dates too #}
+            {{ field("deadline", "Results needed by", values, errors, type="date", attrs='min="' ~ earliest ~ '"') }}
+        </div>
+
+        <div class="field-row">
+            {{ field("budget", "Budget, CAD", values, errors, optional=True, hint="Helps the lab suggest what fits.", attrs='inputmode="decimal" placeholder="e.g. 400"') }}
+            {{ field("organization", "Company or team", values, errors, optional=True, attrs='maxlength="100" autocomplete="organization"') }}
+        </div>
+
+        <div class="field">
+            <label for="details">What do you need to find out?</label>
+            <!-- data-counter: forms.js updates the "0 / 2000" count as you type -->
+            <textarea id="details" name="details" rows="6" maxlength="2000" data-counter="details-count"
+                      {{ invalid("details", errors) }} aria-describedby="details-error details-count"
+                      placeholder="The standard to follow, test conditions, what results you need, and anything the lab should know about your sample.">{{ values.get("details", "") }}</textarea>
+            <p class="hint counter" id="details-count">0 / 2000</p>
+            {{ error("details", errors) }}
+        </div>
+
+        <div class="form-actions">
+            <button class="btn" type="submit">{{ "SAVE CHANGES" if editing else "SEND REQUEST" }}</button>
+            <a class="link-button"
+               href="{{ url_for('dashboard', id=editing.id) if editing else url_for('lab_page', lab_id=lab.id) }}">Cancel</a>
+        </div>
+    </form>
+
+    <!-- Right: the lab this request goes to -->
+    <aside class="lab-summary panel" aria-labelledby="side-lab-name">
+        <h2 class="panel-title" id="side-lab-name">{{ lab.name | upper }}</h2>
+        <p class="muted">{{ lab.city }}</p>
+        <h3>HOW IT WORKS</h3>
+        <p class="muted">The lab replies with a fixed price and turnaround. Nothing is charged until you accept.</p>
+        <h3>SENDING YOUR SAMPLE</h3>
+        <p class="muted">{{ lab.sample_instructions }}</p>
+    </aside>
+</div>
+{% endblock %}
