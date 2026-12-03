@@ -39,7 +39,9 @@
 <!-- Header -->
 <header id="site-header">
     <a href="{{ url_for('home') }}" id="logo-link">
-        <img src="{{ url_for('static', filename='images/darkmode.png') }}" id="logo" alt="OpenLab">
+        <!-- The lab sign-in and portal pages get the "lab edition" logo:
+             their routes pass lab_edition=True to render_template -->
+        <img src="{{ url_for('static', filename='images/labedition.png' if lab_edition else 'images/darkmode.png') }}" id="logo" alt="OpenLab">
     </a>
 
     <!-- Only shown on phones: opens and closes the menu -->
@@ -75,16 +77,21 @@
                 </div>
             </li>
             <li><a class="nav-link" href="{{ url_for('home', _anchor='how') }}">HOW IT WORKS</a></li>
-            <li><a class="nav-link" href="#">FOR LABS</a></li>
+            <li><a class="nav-link" href="{{ url_for('lab_login') }}">FOR LABS</a></li>
         </ul>
 
         <div id="logs">
             <!-- g.user is the signed-in account (loaded from the session in
                  auth.py), or None. The server decides what to show. -->
             {% if g.user %}
-            <a id="log" href="#">MY REQUESTS</a>
+            <!-- For now SIGN OUT sits here. It moves to the My requests and
+                 lab portal pages once they're built. Signing out changes
+                 something, so it's a POST form, not a link. -->
+            <form method="POST" action="{{ url_for('logout') }}" style="display: contents">
+                <button id="log" type="submit" style="background: none; border: 0; font-family: inherit; font-size: inherit; cursor: pointer">SIGN OUT</button>
+            </form>
             {% else %}
-            <a id="log" href="#">SIGN IN</a>
+            <a id="log" href="{{ url_for('login') }}">SIGN IN</a>
             {% endif %}
             <a id="start" class="btn" href="{{ url_for('labs') }}">START A REQUEST</a>
         </div>
@@ -122,7 +129,7 @@
             <a href="{{ url_for('labs') }}">Find a lab</a>
             <a href="{{ url_for('home', _anchor='how') }}">How it works</a>
             <a href="{{ url_for('register') }}">Create an account</a>
-            <a href="#">Lab portal</a>
+            <a href="{{ url_for('lab_login') }}">Lab portal</a>
         </div>
         <div id="test_types">
             <h3>TEST TYPES</h3>

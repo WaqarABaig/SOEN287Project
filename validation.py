@@ -58,3 +58,16 @@ def validate_registration(form, email_taken):
         errors["confirm"] = "The passwords don't match."
 
     return values, password, errors
+
+
+def validate_login(form):
+    values = {"email": text(form, "email").lower()}
+    password = form.get("password", "")
+    errors = {}
+    if not values["email"]:
+        errors["email"] = "Enter your email."
+    elif not EMAIL_PATTERN.match(values["email"]):
+        errors["email"] = "Enter a valid email address."
+    if not password:
+        errors["password"] = "Enter your password."
+    return values, password, errors

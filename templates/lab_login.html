@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "macros.html" import field, password %}
+
+{#
+    lab_login.html: lab sign-in, at /lab/login. Same route function as the
+    customer sign-in (sign_in_page in app.py), which only lets lab accounts
+    in here. The route passes lab_edition=True for the lab logo.
+#}
+
+{% block title %}Lab portal sign-in · OpenLab{% endblock %}
+{% block description %}Sign in to the OpenLab lab portal.{% endblock %}
+
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/forms.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="auth">
+    <h1 class="page-title">LAB PORTAL</h1>
+    <p class="lede">Sign in to see requests sent to your lab.</p>
+
+    <form class="form" method="POST" action="{{ url_for('lab_login', next=next_page or None) }}" novalidate>
+        {% if form_error %}
+        <p class="form-error" role="alert">{{ form_error }}</p>
+        {% endif %}
+
+        {{ field("email", "Lab email", values, errors, type="email", attrs='autocomplete="email" maxlength="120"') }}
+        {{ password("password", "Password", errors, "current-password") }}
+
+        <button class="btn btn-block" type="submit">SIGN IN TO THE PORTAL</button>
+    </form>
+
+    <p class="demo-note">Demo account: atwater@example.com / openlab-lab-demo</p>
+    <p class="auth-alt">Lab accounts are set up by OpenLab. Looking to order a test? <a href="{{ url_for('login') }}">Sign in as a customer</a></p>
+</section>
+{% endblock %}

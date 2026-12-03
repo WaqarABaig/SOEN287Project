@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "macros.html" import field, password %}
+
+{#
+    login.html: customer sign-in, at /login.
+    The route sign_in_page() in app.py checks the email and password against
+    users.json (bcrypt) and, if they match, stores the user's id in the session.
+    lab_login.html is the same page for labs.
+#}
+
+{% block title %}Sign in · OpenLab{% endblock %}
+{% block description %}Sign in to OpenLab to send test requests and follow them to the results.{% endblock %}
+
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/forms.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="auth">
+    <h1 class="page-title">SIGN IN</h1>
+    <p class="lede">Send requests and follow them to the results.</p>
+
+    <!-- method="POST": the email and password go in the request body, not
+         the address. action keeps ?next= so you're sent back afterwards.
+         novalidate: the server's messages show under each field instead of
+         the browser's pop-ups (every value is checked on the server anyway). -->
+    <form class="form" method="POST" action="{{ url_for('login', next=next_page or None) }}" novalidate>
+        {% if form_error %}
+        <!-- role="alert": screen readers read it out when the page loads -->
+        <p class="form-error" role="alert">{{ form_error }}</p>
+        {% endif %}
+
+        {{ field("email", "Email", values, errors, type="email", attrs='autocomplete="email" maxlength="120"') }}
+        {{ password("password", "Password", errors, "current-password") }}
+
+        <button class="btn btn-block" type="submit">SIGN IN</button>
+    </form>
+
+    <!-- Only for the course demo. A real site never shows a password. -->
+    <p class="demo-note">Demo account: waqarbaig@gmail.com / openlab-demo</p>
+    <p class="auth-alt">New to OpenLab? <a href="{{ url_for('register', next=next_page or None) }}">Create an account</a></p>
+    <p class="auth-alt">Signing in for a lab? <a href="{{ url_for('lab_login') }}">Use the lab portal</a></p>
+</section>
+{% endblock %}

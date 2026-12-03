@@ -6,8 +6,10 @@ read that cookie but can't change it, because it's signed with SECRET_KEY,
 which only the server knows. Only the id and role go in the session, never
 a password.
 """
+from functools import wraps
+
 import bcrypt
-from flask import g, session
+from flask import abort, flash, g, redirect, request, session, url_for
 
 import storage
 
@@ -40,6 +42,10 @@ def log_in(user):
     session.permanent = True
 
 
+def log_out():
+    session.clear()
+
+
 def load_current_user():
     """Runs before every request (see app.py) and puts the signed-in user in
     g.user, or None. `g` holds values for the current request only."""
@@ -50,7 +56,34 @@ def load_current_user():
         session.clear()
 
 
-"""Where to go after signing in"""
+"""Protecting pages"""
+
+def login_required(role):
+    """A decorator for pages only one kind of account can see.
+
+        @app.route("/dashboard")
+        @login_required("customer")
+        def dashboard(): ...
+
+    Like @token_required in the slides, it's a closure: `decorated` remembers
+    the page function `view` and runs the check before calling it.
+    """
+    def decorator(view):
+        """@wraps keeps the function's name, which Flask uses for url_for."""
+        @wraps(view)
+        def decorated(*args, **kwargs):
+            if g.user is None:
+                flash("Please sign in to continue.")
+                """Send them back here after signing in (?next=/the/page)"""
+                login_page = "lab_login" if role == "lab" else "login"
+                return redirect(url_for(login_page, next=request.full_path.rstrip("?")))
+            if g.user["role"] != role:
+                """Signed in, but as the wrong kind of account"""
+                abort(403)
+            return view(*args, **kwargs)
+        return decorated
+    return decorator
+
 
 def is_safe_next(target):
     """Only follow ?next= addresses on this site (prevents an open redirect).

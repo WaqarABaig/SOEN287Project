@@ -6,7 +6,7 @@ The file is organised in sections:
     1. Setup and settings
     2. Things every page and template can use
     3. Public pages (no sign-in needed)
-    4. Accounts
+    4. Accounts: register, sign in, sign out
     5. Error pages
 """
 import os
@@ -175,6 +175,58 @@ def register():
             return redirect(next_page if auth.is_safe_next(next_page) else url_for("home"))
 
     return render_template("register.html", values=values, errors=errors, next_page=next_page)
+
+
+def sign_in_page(role):
+    """Customer sign-in (/login) and lab sign-in (/lab/login) work the same
+    way, so both routes use this function."""
+    if g.user:
+        return redirect(url_for("home"))
+    next_page = request.args.get("next", "")
+    values, errors, form_error = {}, {}, None
+
+    if request.method == "POST":
+        values, password, errors = validation.validate_login(request.form)
+        if not errors:
+            user = storage.find_user_by_email(values["email"])
+            """The same message for a wrong email and a wrong password, so the
+            page doesn't reveal which emails have accounts
+            """
+            if user is None or not auth.check_password(password, user["password_hash"]):
+                form_error = "Email or password is incorrect."
+            elif user["role"] != role:
+                form_error = ("This is a customer account. Sign in on the customer page."
+                              if role == "lab" else
+                              "This is a lab account. Sign in through the lab portal.")
+            else:
+                auth.log_in(user)
+                flash(f"Signed in as {user['name']}.")
+                return redirect(next_page if auth.is_safe_next(next_page) else url_for("home"))
+
+    template = "lab_login.html" if role == "lab" else "login.html"
+    return render_template(template, values=values, errors=errors, form_error=form_error,
+                           next_page=next_page, lab_edition=(role == "lab"))
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    return sign_in_page("customer")
+
+
+@app.route("/lab/login", methods=["GET", "POST"])
+def lab_login():
+    return sign_in_page("lab")
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    """POST only, so another site can't sign you out with a link or an
+    <img> tag
+    """
+    was_lab = g.user is not None and g.user["role"] == "lab"
+    auth.log_out()
+    flash("You're signed out.")
+    return redirect(url_for("lab_login" if was_lab else "home"))
 
 
 """5. Error pages"""

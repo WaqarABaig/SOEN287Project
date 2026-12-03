@@ -6,7 +6,6 @@
     The route register() checks every field (validation.py), hashes the
     password with bcrypt, saves the account in users.json and signs the
     person in. Lab accounts are set up by OpenLab, so there's no lab version.
-    The sign-in links point to "#" until the sign-in pages are built.
 #}
 
 {% block title %}Create an account · OpenLab{% endblock %}
@@ -36,7 +35,7 @@
         <button class="btn btn-block" type="submit">CREATE ACCOUNT</button>
     </form>
 
-    <p class="auth-alt">Already have an account? <a href="#">Sign in</a></p>
-    <p class="auth-alt">Run a lab? Lab accounts are set up by OpenLab. <a href="#">Lab portal</a></p>
+    <p class="auth-alt">Already have an account? <a href="{{ url_for('login', next=next_page or None) }}">Sign in</a></p>
+    <p class="auth-alt">Run a lab? Lab accounts are set up by OpenLab. <a href="{{ url_for('lab_login') }}">Lab portal</a></p>
 </section>
 {% endblock %}
