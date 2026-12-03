@@ -3,7 +3,6 @@
     with {% include "_lab_card.html" %} inside a {% for lab in ... %} loop.
     The file name starts with _ because it's a piece of a page, not a page.
 
-    The link goes to "#" until the lab pages are built.
     The data-* attributes are for labs.js, which filters and sorts the cards.
     data-search holds the lab's name, tests and instruments in lowercase.
 #}
@@ -13,7 +12,7 @@
          data-price="{{ lab.from_cents }}"
          data-days="{{ lab.fastest_days }}"
          data-search="{{ ([lab.name, lab.city] + lab.tests | map(attribute='name') | list + lab.instruments) | join(' ') | lower }}">
-    <a href="#">
+    <a href="{{ url_for('lab_page', lab_id=lab.id) }}">
         <p class="lab-type">{{ "University core facility" if lab.type == "university" else "Independent lab" }} · {{ lab.city }}</p>
         <h3 class="lab-name">{{ lab.name | upper }}</h3>
         <ul class="tags">

@@ -11,7 +11,7 @@ import os
 import secrets
 from datetime import timedelta
 
-from flask import Flask, render_template, request
+from flask import Flask, abort, render_template, request
 
 import storage
 
@@ -127,6 +127,14 @@ def labs():
     """?category=thermal (from the home page) ticks that box when the page loads"""
     chosen = request.args.getlist("category")
     return render_template("labs.html", labs=cards, chosen=chosen, query=request.args.get("q", ""))
+
+
+@app.route("/labs/<lab_id>")
+def lab_page(lab_id):
+    lab = storage.find_lab(lab_id)
+    if lab is None:
+        abort(404)
+    return render_template("lab.html", lab=lab_card(lab))
 
 
 if __name__ == "__main__":

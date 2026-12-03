@@ -1,0 +1,139 @@
+/* OpenLab: one lab's page (templates/lab.html)
+   Loaded after home.css and pages.css. The class names below are the ones
+   lab.html puts on its elements. */
+
+
+/* Top: name and "REQUEST A TEST" box */
+.lab-hero {
+    display: grid;
+    /* The lab's name and summary take the space; the box is 340px wide */
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 48px;
+    /* Lines both sides up along their bottom edge */
+    align-items: end;
+    padding: 24px 5% 48px;
+}
+
+/* "Independent lab · Montréal" */
+.lab-hero-type {
+    color: lightgrey;
+    margin-bottom: 12px;
+}
+
+/* The box with the price, turnaround and the REQUEST A TEST button */
+.buy-box {
+    display: grid;
+    gap: 16px;
+    padding: 24px;
+    border: 1px solid white;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.buy-box p {
+    margin: 0;
+}
+
+/* "Tests from" and "Fastest", side by side */
+.buy-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 0;
+}
+
+.buy-facts dt {
+    color: lightgrey;
+    font-size: 12px;
+}
+
+.buy-facts dd {
+    /* <dd> is indented by default */
+    margin: 0;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+
+/* SECTIONS BELOW (tests, instruments, samples) */
+.detail-section {
+    padding: 48px 5%;
+    /* A thin line between sections */
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.detail-title {
+    font-size: 18px;
+    letter-spacing: 0.04em;
+    margin-bottom: 20px;
+}
+
+/* Wide tables scroll sideways inside this box on small screens, instead of
+   making the whole page scroll sideways */
+.table-wrap {
+    overflow-x: auto;
+    margin-bottom: 16px;
+}
+
+.table {
+    width: 100%;
+    /* Table cells have a gap between their borders by default */
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.table th,
+.table td {
+    text-align: left;
+    padding: 12px 16px 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    /* Long test names wrap; this keeps the other cells at the top */
+    vertical-align: top;
+}
+
+/* The column titles: smaller and grey, so the tests stand out */
+.table thead th {
+    color: lightgrey;
+    font-weight: normal;
+    font-size: 12px;
+}
+
+/* Instruments on the left, sample instructions on the right */
+.split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+}
+
+/* A list with no bullets, one line under each item */
+.plain-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.plain-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+
+/* Phones */
+@media (max-width: 860px) {
+    /* The box moves under the lab's name */
+    .lab-hero {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding: 24px 20px 40px;
+    }
+
+    .detail-section {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .split {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{#
+    lab.html: one lab's page (public), at /labs/<lab_id>, e.g. /labs/atwater.
+    The route lab_page() looks the lab up and answers 404 if it doesn't exist,
+    so this template always has a real `lab`.
+#}
+
+{% block title %}{{ lab.name }} · OpenLab{% endblock %}
+{% block description %}{{ lab.summary }}{% endblock %}
+
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/lab.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- A div with role="navigation" instead of <nav>: home.css styles every
+     <nav> as the header menu -->
+<div class="breadcrumb" role="navigation" aria-label="Breadcrumb">
+    <a href="{{ url_for('labs') }}">Labs</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ lab.name }}</span>
+</div>
+
+<!-- Name and the "Request a test" box -->
+<section class="lab-hero">
+    <div>
+        <p class="lab-hero-type">{{ "University core facility" if lab.type == "university" else "Independent lab" }} · {{ lab.city }}</p>
+        <h1 class="page-title">{{ lab.name | upper }}</h1>
+        <p class="lede">{{ lab.summary }}</p>
+    </div>
+
+    <aside class="buy-box" aria-label="Request a test">
+        <dl class="buy-facts">
+            <div><dt>Tests from</dt><dd>{{ lab.from_cents | money_short }}</dd></div>
+            <div><dt>Fastest</dt><dd>{{ lab.fastest_days }} days</dd></div>
+        </dl>
+        <!-- Goes to "#" until the request form is built -->
+        <a class="btn btn-block" href="#">REQUEST A TEST</a>
+        <p class="muted">You'll get a fixed quote before paying anything.</p>
+    </aside>
+</section>
+
+<!-- Tests and prices: real tabular data, so a <table> -->
+<section class="detail-section" aria-labelledby="tests-title">
+    <h2 class="detail-title" id="tests-title">TESTS OFFERED</h2>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <!-- scope="col": this heading belongs to the column below it -->
+                    <th scope="col">Test</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">From</th>
+                    <th scope="col">Typical turnaround</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for test in lab.tests %}
+                <tr>
+                    <th scope="row">{{ test.name }}</th>
+                    <td>{{ CATEGORIES[test.category] }}</td>
+                    <td>{{ test.from_cents | money_short }}</td>
+                    <td>{{ test.days }} days</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="muted">Final prices depend on your sample and are set in the lab's quote.</p>
+</section>
+
+<!-- Instruments and how to send a sample -->
+<section class="detail-section split">
+    <div>
+        <h2 class="detail-title">INSTRUMENTS</h2>
+        <ul class="plain-list">
+            {% for name in lab.instruments %}
+            <li>{{ name }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    <div>
+        <h2 class="detail-title">SENDING YOUR SAMPLE</h2>
+        <p class="lede">{{ lab.sample_instructions }}</p>
+    </div>
+</section>
+{% endblock %}
