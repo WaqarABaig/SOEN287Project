@@ -1,0 +1,73 @@
+/* OpenLab: request a test (templates/request_form.html)
+   Loaded after home.css and pages.css, which style the fields,
+   messages and buttons. This file places the form on the left and a
+   summary of the lab on the right. */
+
+
+/* Two columns: form and lab summary */
+.request-layout {
+    display: grid;
+    /* The form takes the space, the summary is 320px wide */
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 48px;
+    align-items: start;
+    padding: 0 5% 88px;
+}
+
+/* The form itself: no extra space at the top, since the page title is above */
+.request-layout .form {
+    margin-top: 0;
+    /* Lines are easier to read when they aren't too long */
+    max-width: 720px;
+}
+
+/* The "120 / 2000" counter sits on the right, under the details box */
+.counter {
+    justify-self: end;
+}
+
+/* SEND REQUEST and Cancel on one line */
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+
+/* Lab summary on the right */
+
+/* Stays on screen while scrolling down a long form (see the Bug 1 notes in
+   labs.css for why "top" is 94px and not 0) */
+.lab-summary {
+    position: sticky;
+    top: 94px;
+}
+
+.lab-summary .panel-title {
+    margin-bottom: 4px;
+}
+
+.lab-summary h3 {
+    font-size: 13px;
+    color: lightgrey;
+    margin: 16px 0 4px;
+}
+
+
+/* Phones */
+@media (max-width: 860px) {
+    /* One column, with the lab summary above the form */
+    .request-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 0 20px 64px;
+    }
+
+    /* "order" changes the display order without changing the HTML: -1 puts
+       the summary before the form */
+    .lab-summary {
+        position: static;
+        order: -1;
+    }
+}
