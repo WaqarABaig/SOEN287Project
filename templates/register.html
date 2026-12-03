@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "macros.html" import field, password %}
+
+{#
+    register.html: create a customer account, at /register.
+    The route register() checks every field (validation.py), hashes the
+    password with bcrypt, saves the account in users.json and signs the
+    person in. Lab accounts are set up by OpenLab, so there's no lab version.
+    The sign-in links point to "#" until the sign-in pages are built.
+#}
+
+{% block title %}Create an account · OpenLab{% endblock %}
+{% block description %}Create an OpenLab account to request tests from labs.{% endblock %}
+
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/forms.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="auth auth-wide">
+    <h1 class="page-title">CREATE AN ACCOUNT</h1>
+    <p class="lede">Request tests from any lab and follow them to the results.</p>
+
+    <form class="form" method="POST" action="{{ url_for('register', next=next_page or None) }}" novalidate>
+        {{ field("name", "Full name", values, errors, attrs='autocomplete="name" maxlength="80"') }}
+        {{ field("organization", "Company, team or school", values, errors, optional=True, attrs='autocomplete="organization" maxlength="100"') }}
+        {{ field("email", "Email", values, errors, type="email", attrs='autocomplete="email" maxlength="120"') }}
+        {{ password("password", "Password", errors, "new-password", hint="At least 8 characters, with a letter and a number.") }}
+        {{ password("confirm", "Confirm password", errors, "new-password") }}
+
+        <button class="btn btn-block" type="submit">CREATE ACCOUNT</button>
+    </form>
+
+    <p class="auth-alt">Already have an account? <a href="#">Sign in</a></p>
+    <p class="auth-alt">Run a lab? Lab accounts are set up by OpenLab. <a href="#">Lab portal</a></p>
+</section>
+{% endblock %}

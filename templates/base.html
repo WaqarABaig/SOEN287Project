@@ -79,7 +79,13 @@
         </ul>
 
         <div id="logs">
+            <!-- g.user is the signed-in account (loaded from the session in
+                 auth.py), or None. The server decides what to show. -->
+            {% if g.user %}
+            <a id="log" href="#">MY REQUESTS</a>
+            {% else %}
             <a id="log" href="#">SIGN IN</a>
+            {% endif %}
             <a id="start" class="btn" href="{{ url_for('labs') }}">START A REQUEST</a>
         </div>
     </nav>
@@ -115,7 +121,7 @@
             <h3>SERVICES</h3>
             <a href="{{ url_for('labs') }}">Find a lab</a>
             <a href="{{ url_for('home', _anchor='how') }}">How it works</a>
-            <a href="#">Create an account</a>
+            <a href="{{ url_for('register') }}">Create an account</a>
             <a href="#">Lab portal</a>
         </div>
         <div id="test_types">

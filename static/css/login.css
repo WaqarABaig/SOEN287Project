@@ -1,0 +1,90 @@
+/* OpenLab: sign-in and register pages
+   (templates/login.html, lab_login.html and register.html)
+   Loaded after home.css and pages.css, which already style the
+   form fields and error messages. This file adds the centered box and the
+   password box with its SHOW button. */
+
+
+/* The box in the middle */
+.auth {
+    /* min() picks the smaller value: 440px, or the screen width minus 40px,
+       so there's always 20px of space on each side on a phone */
+    width: min(440px, 100% - 40px);
+    /* "auto" on the left and right centers the box */
+    margin: 56px auto 96px;
+    padding: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+/* The register form has more fields, so its box is a little wider */
+.auth-wide {
+    width: min(520px, 100% - 40px);
+}
+
+
+/* Password box with "SHOW" button */
+
+/* "relative" makes this the reference point for the button's
+   "position: absolute" below: the button is placed inside this box */
+.password-row {
+    position: relative;
+}
+
+/* Leaves room on the right so typing doesn't go under the button.
+   It needs ".field" in front: pages.css sets padding on
+   ".field input:not([type="checkbox"])", which is a stronger selector than
+   ".password-row input" (it has more classes and attributes), so the
+   shorter version would lose and the text would run under SHOW. */
+.field .password-row input {
+    padding-right: 72px;
+}
+
+.show-password {
+    position: absolute;
+    right: 8px;
+    /* top 50% plus moving up by half its own height centers it vertically */
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 4px 8px;
+    background: none;
+    border: none;
+    color: lightgrey;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.show-password:hover {
+    color: white;
+}
+
+
+/* Notes under the form */
+
+/* The dashed box with the demo account */
+.demo-note {
+    margin: 20px 0 0;
+    padding: 12px 14px;
+    border: 1px dashed rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    color: lightgrey;
+    font-size: 13px;
+}
+
+/* "New to OpenLab? Create an account" */
+.auth-alt {
+    color: lightgrey;
+    font-size: 13px;
+    margin: 18px 0 0;
+}
+
+
+/* Phones */
+@media (max-width: 860px) {
+    .auth {
+        padding: 24px 20px;
+    }
+}

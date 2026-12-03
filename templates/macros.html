@@ -1,0 +1,48 @@
+{#
+    macros.html: small reusable pieces of HTML for form fields.
+
+    A macro works like a function that returns HTML. A page imports them with
+        {% from "macros.html" import field, error %}
+    and then writes {{ field("email", "Email", values, errors, type="email") }}
+    instead of repeating the label, input and error message every time.
+
+    values: what the person typed (so a form with a mistake keeps their text)
+    errors: the messages from validation.py, by field name
+#}
+
+{# The red message under a field, linked to it with aria-describedby #}
+{% macro error(name, errors) -%}
+<p class="field-error" id="{{ name }}-error" {% if not errors.get(name) %}hidden{% endif %}>{{ errors.get(name, "") }}</p>
+{%- endmacro %}
+
+{# aria-invalid="true" draws the red border (pages.css) and tells screen readers #}
+{% macro invalid(name, errors) -%}
+aria-invalid="{{ 'true' if errors.get(name) else 'false' }}"
+{%- endmacro %}
+
+{# A label, a text-like input and its message #}
+{% macro field(name, label, values, errors, type="text", optional=False, hint="", attrs="") -%}
+<div class="field">
+    <label for="{{ name }}">{{ label }}{% if optional %} <span class="optional">(optional)</span>{% endif %}</label>
+    <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values.get(name, '') }}"
+           {{ invalid(name, errors) }} aria-describedby="{{ name }}-error{% if hint %} {{ name }}-hint{% endif %}" {{ attrs | safe }}>
+    {% if hint %}<p class="hint" id="{{ name }}-hint">{{ hint }}</p>{% endif %}
+    {{ error(name, errors) }}
+</div>
+{%- endmacro %}
+
+{# A password box with its SHOW button (forms.js). Passwords are never put
+   back in the form after a mistake, so there's no value here. #}
+{% macro password(name, label, errors, autocomplete, hint="") -%}
+<div class="field">
+    <label for="{{ name }}">{{ label }}</label>
+    <div class="password-row">
+        <input id="{{ name }}" name="{{ name }}" type="password" autocomplete="{{ autocomplete }}"
+               maxlength="128" {{ invalid(name, errors) }}
+               aria-describedby="{{ name }}-error{% if hint %} {{ name }}-hint{% endif %}">
+        <button class="show-password" type="button" aria-controls="{{ name }}" aria-pressed="false">SHOW</button>
+    </div>
+    {% if hint %}<p class="hint" id="{{ name }}-hint">{{ hint }}</p>{% endif %}
+    {{ error(name, errors) }}
+</div>
+{%- endmacro %}

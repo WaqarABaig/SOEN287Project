@@ -6,15 +6,18 @@ The file is organised in sections:
     1. Setup and settings
     2. Things every page and template can use
     3. Public pages (no sign-in needed)
-    4. Error pages
+    4. Accounts
+    5. Error pages
 """
 import os
 import secrets
 from datetime import timedelta
 
-from flask import Flask, abort, render_template, request
+from flask import Flask, abort, flash, g, redirect, render_template, request, url_for
 
+import auth
 import storage
+import validation
 
 """1. Setup and settings"""
 
@@ -69,6 +72,12 @@ CATEGORIES = {
     "electrical": "Electrical testing",
     "surface": "Surface & coatings",
 }
+
+
+@app.before_request
+def before_every_request():
+    """Runs before every route: loads the signed-in user into g.user."""
+    auth.load_current_user()
 
 
 @app.context_processor
@@ -138,7 +147,37 @@ def lab_page(lab_id):
     return render_template("lab.html", lab=lab_card(lab))
 
 
-"""4. Error pages"""
+"""4. Accounts"""
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if g.user:
+        return redirect(url_for("home"))
+    next_page = request.args.get("next", "")
+    values, errors = {}, {}
+
+    if request.method == "POST":
+        values, password, errors = validation.validate_registration(
+            request.form, lambda email: storage.find_user_by_email(email) is not None)
+        if not errors:
+            """The password is hashed: only the hash is ever saved."""
+            user = storage.add_user({
+                "role": "customer",
+                "name": values["name"],
+                "email": values["email"],
+                "organization": values["organization"],
+                "lab_id": None,
+                "password_hash": auth.hash_password(password),
+            })
+            auth.log_in(user)
+            flash(f"Welcome to OpenLab, {user['name']}.")
+            """Post/Redirect/Get: refreshing the next page won't resubmit the form"""
+            return redirect(next_page if auth.is_safe_next(next_page) else url_for("home"))
+
+    return render_template("register.html", values=values, errors=errors, next_page=next_page)
+
+
+"""5. Error pages"""
 
 """The app never shows Python's error page to visitors: every error becomes
 a normal page with the site's header and a way back.
