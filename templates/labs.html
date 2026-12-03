@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{#
+    labs.html: the labs marketplace (public).
+    Flask writes every lab card into the page; labs.js then filters and
+    sorts them live as boxes are ticked. The route passes:
+        labs     every lab, with its starting price and fastest turnaround
+        chosen   test types from ?category= to tick when the page loads
+        query    text from ?q= to put in the search box
+#}
+
+{% block title %}Labs · OpenLab{% endblock %}
+{% block description %}Find a lab to run your test: filter by test type, lab type and turnaround.{% endblock %}
+
+{% block styles %}
+{{ super() }} {# keeps base.html's pages.css, then adds this page's file #}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/labs.css') }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/labs.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1 class="page-title">LABS</h1>
+    <p class="lede">Every lab sets its own prices and can accept or decline your request.</p>
+</section>
+
+<div class="catalog">
+    <!-- Left: filters
+         <details> opens and closes by clicking its <summary>, with no JavaScript. -->
+    <details class="filters" open>
+        <summary class="filters-title">FILTERS</summary>
+
+        <!-- method="GET" and action: without JavaScript, the form still works by
+             reloading the page with the filters in the address. labs.js stops
+             that and filters instantly instead. -->
+        <form class="filters-form" id="lab-filters" role="search" method="GET" action="{{ url_for('labs') }}">
+            <div class="field">
+                <label for="filter-search">Search</label>
+                <input id="filter-search" type="search" name="q" value="{{ query }}"
+                       placeholder="Lab, test or instrument" autocomplete="off" maxlength="80">
+            </div>
+
+            <!-- Checkboxes with the same name are one group; "checked" ticks
+                 the ones chosen in the address (?category=thermal) -->
+            <fieldset class="filter-group">
+                <legend>Test type</legend>
+                {% for key, name in CATEGORIES.items() %}
+                <label class="check">
+                    <input type="checkbox" name="category" value="{{ key }}" {% if key in chosen %}checked{% endif %}>
+                    {{ name }}
+                </label>
+                {% endfor %}
+            </fieldset>
+
+            <fieldset class="filter-group">
+                <legend>Lab type</legend>
+                <label class="check"><input type="checkbox" name="type" value="university"> University core facility</label>
+                <label class="check"><input type="checkbox" name="type" value="independent"> Independent lab</label>
+            </fieldset>
+
+            <div class="field">
+                <label for="filter-days">Turnaround</label>
+                <select id="filter-days" name="days">
+                    <option value="">Any</option>
+                    <option value="5">5 days or less</option>
+                    <option value="10">10 days or less</option>
+                </select>
+            </div>
+
+            <button class="link-button" type="reset">Clear filters</button>
+        </form>
+    </details>
+
+    <!-- Right: results -->
+    <section aria-labelledby="results-count">
+        <div class="catalog-toolbar">
+            <!-- aria-live: screen readers announce the new count when it changes -->
+            <p class="results-count" id="results-count" aria-live="polite">{{ labs | length }} labs</p>
+            <label class="sort">
+                Sort by
+                <span class="field">
+                    <select id="sort-labs">
+                        <option value="recommended">Recommended</option>
+                        <option value="price">Lowest starting price</option>
+                        <option value="days">Fastest turnaround</option>
+                    </select>
+                </span>
+            </label>
+        </div>
+
+        <div class="lab-grid" id="lab-grid">
+            {% for lab in labs %}
+            {% include "_lab_card.html" %}
+            {% endfor %}
+        </div>
+        <!-- Shown by labs.js only when no lab matches -->
+        <p class="empty" id="no-results" hidden></p>
+    </section>
+</div>
+{% endblock %}

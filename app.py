@@ -11,7 +11,7 @@ import os
 import secrets
 from datetime import timedelta
 
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 
 import storage
 
@@ -119,6 +119,14 @@ def home():
                       "lab_count": lab_count, "from_cents": min(prices) if prices else None})
     featured = [lab_card(lab) for lab in labs if lab["id"] in ("northshore", "atwater", "rivesud")]
     return render_template("home.html", types=types, featured=featured, lab_count=len(labs))
+
+
+@app.route("/labs")
+def labs():
+    cards = [lab_card(lab) for lab in storage.load_labs()]
+    """?category=thermal (from the home page) ticks that box when the page loads"""
+    chosen = request.args.getlist("category")
+    return render_template("labs.html", labs=cards, chosen=chosen, query=request.args.get("q", ""))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,617 @@
+/* OpenLab: styles shared by every inner page (static/css/pages.css)
+   Every page except the home page loads three stylesheets, in this order
+   (see the styles block in base.html and in each page's template):
+
+     1. home.css    the base: fonts, colors, buttons, header, footer and
+                    lab cards
+     2. pages.css   this file: what all inner pages have in common
+                    (layout, forms, panels, status badges)
+     3. its own     only what that one page needs, e.g. labs.css
+
+   When two rules match the same element with the same strength, the one
+   loaded LAST wins. That's why the order matters: a page's own file can
+   adjust anything set here or in home.css.
+
+   Sections in this file: page layout, form fields, messages, small pieces,
+   request lists (dashboard and lab portal), panels, links that look like
+   the list buttons, tablets, phones. */
+
+
+/* Page layout */
+
+/* The header is "position: fixed", so it floats over the page instead of
+   taking up space. This pushes the content down so the header doesn't
+   cover it. 70px is the header's height (set in home.css). */
+.page {
+    padding-top: 70px;
+    /* Keeps the footer at the bottom on short pages: the main area is at
+       least as tall as the screen ("vh" = % of the window height) */
+    min-height: 100vh;
+}
+
+/* The title area at the top of a page */
+.page-head {
+    /* Three values: top, left and right, bottom */
+    padding: 56px 5% 28px;
+}
+
+.page-title {
+    /* clamp(smallest, preferred, largest): the size grows with the window
+       width ("vw" = % of the window width) but stays between 1.8 and 3 rem.
+       "rem" is a multiple of the browser's base font size (usually 16px). */
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    /* Tight lines, because big headings look spaced out at 1.6 */
+    line-height: 1.1;
+}
+
+/* "Lede" is a newspaper word for the short intro under a headline */
+.lede {
+    color: lightgrey;
+    /* "ch" is the width of one "0" character: about 62 letters per line,
+       which is comfortable to read */
+    max-width: 62ch;
+    margin: 12px 0 0;
+}
+
+/* The "Labs / Atwater Mechanical Test Lab" trail at the top of a page */
+.breadcrumb {
+    padding: 28px 5% 0;
+    color: lightgrey;
+    font-size: 13px;
+}
+
+.breadcrumb a {
+    color: lightgrey;
+}
+
+.breadcrumb a:hover {
+    color: white;
+}
+
+
+/* Form fields */
+
+/* Each field is a label, the box, and a message slot, stacked */
+.field {
+    display: grid;
+    /* Space between the label, the box and the message */
+    gap: 6px;
+}
+
+/* Two commas = three selectors sharing the same rule */
+.field label,
+.field legend,
+.field .label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+/* ":not()" excludes elements: every input except checkboxes */
+.field input:not([type="checkbox"]),
+.field select,
+.field textarea {
+    width: 100%;
+    /* At least 44px tall: about the smallest comfortable size for a finger */
+    min-height: 44px;
+    padding: 10px 12px;
+    background: rgba(0, 0, 0, 0.4);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 6px;
+    /* Form fields don't inherit the page font, so set it here */
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    font-size: 15px;
+}
+
+.field textarea {
+    /* A textarea's height comes from its "rows" attribute instead */
+    min-height: 0;
+    /* Lets people drag the box taller, but not wider than the page */
+    resize: vertical;
+    line-height: 1.5;
+}
+
+/* Date pickers draw a black calendar icon by default, which disappears on
+   a black background. "color-scheme: dark" asks for the light version. */
+.field input[type="date"] {
+    color-scheme: dark;
+}
+
+/* ":focus" applies while the field is selected for typing */
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    /* Removes the browser's default glow and draws our own white border */
+    outline: none;
+    border-color: white;
+    /* A shadow with no blur, 1px wide: makes the border look 2px thick
+       without changing the box's size */
+    box-shadow: 0 0 0 1px white;
+}
+
+/* aria-invalid="true" is set by the JavaScript when a field has a problem.
+   The selectors name input, select and textarea on purpose: a shorter
+   ".field [aria-invalid="true"]" is weaker than the
+   ".field input:not([type="checkbox"])" rule above, so its red border
+   would never show. Now both are equally strong, and this one wins because
+   it comes later in the file. */
+.field input[aria-invalid="true"],
+.field select[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+    border-color: #ff6a5c;
+}
+
+/* The options in a dropdown list use the system's colors unless set here */
+.field select option {
+    background: black;
+    color: white;
+}
+
+/* Small grey help text under a field */
+.hint {
+    color: #8c8c8c;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* "(optional)" next to a label */
+.optional {
+    color: #8c8c8c;
+    font-weight: normal;
+}
+
+/* Checkbox with its label beside it */
+.check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.check input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    /* Colors the tick box itself (supported by modern browsers) */
+    accent-color: white;
+}
+
+/* A form's fields, stacked with space between them */
+.form {
+    display: grid;
+    gap: 18px;
+    margin-top: 24px;
+}
+
+/* Two fields side by side, e.g. "Samples" and "Needed by".
+   Becomes one column on phones (see PHONES at the bottom). */
+.field-row {
+    display: grid;
+    /* minmax(0, 1fr) instead of 1fr: lets each column shrink below the
+       width of its content, so a long value can't push the row wider */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    /* Grid items stretch to the height of the tallest one by default. If one
+       field has a hint under it, the field beside it would stretch too and
+       its box would grow taller. "start" keeps each field its own height. */
+    align-items: start;
+}
+
+
+/* Messages */
+
+/* Red text under one field */
+.field-error {
+    color: #ff6a5c;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* A red box at the top of a form, for problems with the whole form, like
+   "Email or password is incorrect" */
+.form-error {
+    color: #ff6a5c;
+    border: 1px solid #ff6a5c;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 0;
+}
+
+/* A white-bordered box for good news, like "Request sent" */
+.banner {
+    margin: 0 5% 24px;
+    padding: 12px 16px;
+    border: 1px solid white;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+
+/* Small pieces */
+
+/* A button that fills its container's width */
+.btn-block {
+    width: 100%;
+}
+
+/* A button that looks like a link, for small actions like "Clear filters" */
+.link-button {
+    background: none;
+    border: none;
+    padding: 0;
+    color: lightgrey;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+    /* Grid items stretch by default; this keeps the button its own size */
+    justify-self: start;
+}
+
+.link-button:hover {
+    color: white;
+}
+
+/* Smaller grey text for side notes */
+.muted {
+    color: lightgrey;
+    font-size: 13px;
+}
+
+/* The message shown when a list has nothing in it */
+.empty {
+    color: lightgrey;
+    padding: 32px 0;
+    margin: 0;
+}
+
+/* The box shown when an address points to something that doesn't exist,
+   like a lab id nobody recognises */
+.not-found {
+    padding: 96px 5%;
+}
+
+.not-found .btn {
+    margin-top: 24px;
+}
+
+
+/* REQUEST LISTS (dashboard and lab portal) */
+
+/* The bar under the header with the page title and the buttons on the right */
+.portal-bar {
+    display: flex;
+    /* Title on the left, buttons on the right */
+    justify-content: space-between;
+    /* Lines both sides up along their bottom edge */
+    align-items: flex-end;
+    gap: 20px;
+    /* If there isn't room for both, the buttons move to the next line */
+    flex-wrap: wrap;
+    padding: 48px 5% 24px;
+}
+
+.portal-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    /* On a narrow screen the buttons move onto a second line instead of
+       squeezing their words onto two lines */
+    flex-wrap: wrap;
+}
+
+/* Keeps "NEW REQUEST" on one line */
+.portal-actions .btn {
+    white-space: nowrap;
+}
+
+/* Two columns: the list of requests (380px) and the details (the rest) */
+.portal {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 24px;
+    /* Lines the two columns up at the top instead of stretching them */
+    align-items: start;
+    padding: 0 5% 88px;
+}
+
+/* The row of tabs above the list */
+.tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    /* Lets the tabs scroll sideways if they don't fit on a small screen */
+    overflow-x: auto;
+}
+
+.tab {
+    padding: 10px 12px;
+    background: none;
+    border: none;
+    /* A clear bottom border takes up space now, so the selected tab's white
+       one doesn't make the row jump */
+    border-bottom: 2px solid transparent;
+    /* Pulls the tab down 1px so its border sits on top of the row's line */
+    margin-bottom: -1px;
+    color: lightgrey;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    font-size: 13px;
+    font-weight: bold;
+    /* Keeps "IN PROGRESS 2" on one line */
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+/* The JavaScript sets aria-selected="true" on the open tab. Styling by
+   that attribute keeps what screen readers hear and what people see in sync. */
+.tab[aria-selected="true"] {
+    color: white;
+    border-bottom-color: white;
+}
+
+/* The number of requests in a tab */
+.tab-count {
+    color: #8c8c8c;
+    margin-left: 4px;
+}
+
+/* The list of requests. <ul> comes with bullets and indentation. */
+.inbox-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Each request in the list is a button, so it works with the keyboard */
+.inbox-item {
+    display: grid;
+    gap: 4px;
+    width: 100%;
+    padding: 14px 12px;
+    /* Buttons come with a grey background and border; remove them */
+    background: none;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    color: white;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    font-size: 14px;
+    /* Button text is centered by default */
+    text-align: left;
+    cursor: pointer;
+}
+
+.inbox-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* The request whose details are showing */
+.inbox-item.selected {
+    background: rgba(255, 255, 255, 0.1);
+    /* "inset" draws the shadow inside the box: a white bar on the left */
+    box-shadow: inset 3px 0 0 white;
+}
+
+.inbox-method {
+    font-weight: bold;
+}
+
+.inbox-meta {
+    color: lightgrey;
+    font-size: 12px;
+}
+
+/* The button is a grid, which stretches each item to the full width.
+   This keeps the status badge only as wide as its text. */
+.inbox-item .status {
+    justify-self: start;
+}
+
+/* Status badges, like "QUOTED" or "RESULTS DELIVERED" */
+.status {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    /* The text is written normally in the JavaScript; CSS shows it in capitals */
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* The JavaScript adds "status-" plus the status name as a class, so each
+   status can look different. Delivered is filled white: it's the goal. */
+.status-delivered {
+    background: white;
+    color: black;
+}
+
+/* A quote waiting for an answer gets a solid border, to stand out */
+.status-quoted {
+    border-color: white;
+}
+
+/* Declined is faded, since nothing more will happen */
+.status-declined {
+    color: #8c8c8c;
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Shown on the right before a request is chosen. "dashed" draws a dotted line. */
+.select-prompt {
+    color: lightgrey;
+    padding: 48px 24px;
+    text-align: center;
+    border: 1px dashed rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+}
+
+
+/* PANELS (the boxes on the right side) */
+
+/* The panels stacked on top of each other, with space between */
+.panel-stack {
+    display: grid;
+    gap: 20px;
+}
+
+.panel {
+    padding: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+}
+
+/* The panel where the next step happens gets a full white border */
+.panel-strong {
+    border-color: white;
+}
+
+.panel p {
+    margin: 0 0 16px;
+}
+
+/* "+" means "right after": a paragraph that follows a facts list gets
+   some space above it, so it doesn't touch the list's last line */
+.panel .facts + p {
+    margin-top: 14px;
+}
+
+.panel-title {
+    font-size: 16px;
+    letter-spacing: 0.04em;
+    margin-bottom: 16px;
+}
+
+/* The title and status badge on one line */
+.panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+/* Buttons at the bottom of a panel, side by side */
+.panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* A list of label and value pairs. In HTML that's <dl> (description list),
+   with <dt> for each label and <dd> for each value. */
+.facts {
+    margin: 0;
+}
+
+/* ">" means direct children only: each row of the list */
+.facts > div {
+    display: grid;
+    /* Labels get 150px; values get the rest */
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 14px;
+}
+
+.facts dt {
+    color: lightgrey;
+}
+
+.facts dd {
+    /* <dd> is indented by default */
+    margin: 0;
+    /* Breaks very long words (like a pasted link) instead of overflowing */
+    overflow-wrap: anywhere;
+}
+
+/* Results text, with a white line down its left side like a quote */
+.report-text {
+    padding: 4px 0 4px 16px;
+    border-left: 2px solid white;
+    /* Keeps line breaks typed into the text box */
+    white-space: pre-wrap;
+}
+
+
+/* Links that look like the list buttons.
+   In the Flask version, the tabs and the requests in the list are links:
+   clicking one loads the page with ?tab= or ?id= and the server shows the
+   right list or request. These rules make the links look like buttons. */
+a.tab,
+a.inbox-item {
+    /* Links are underlined by default */
+    text-decoration: none;
+}
+
+a.tab {
+    /* A link is inline; inline-block lets it take padding like a button */
+    display: inline-block;
+}
+
+/* Forms inside a row of buttons (SIGN OUT, WITHDRAW, ACCEPT...) shouldn't
+   add their own space or break the row */
+.portal-actions form,
+.panel-actions form {
+    margin: 0;
+}
+
+
+/* Tablets */
+/* Everything inside only applies when the window is 1000px wide or less */
+@media (max-width: 1000px) {
+    .portal {
+        /* One column: the list, then the details below it. minmax(0, 1fr)
+           lets the column be narrower than the row of tabs, which then
+           scrolls on its own instead of making the whole page scroll sideways. */
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* Phones */
+@media (max-width: 860px) {
+    .page {
+        /* The header is 60px tall on phones (see home.css) */
+        padding-top: 60px;
+    }
+
+    /* Smaller side spacing on phones: 20px instead of 5% */
+    .page-head,
+    .breadcrumb,
+    .portal-bar,
+    .not-found {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .portal {
+        padding: 0 20px 64px;
+    }
+
+    .banner {
+        margin-left: 20px;
+        margin-right: 20px;
+    }
+}
+
+/* Small phones */
+@media (max-width: 560px) {
+    .field-row {
+        grid-template-columns: 1fr;
+    }
+
+    /* Labels above values instead of beside them */
+    .facts > div {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+}

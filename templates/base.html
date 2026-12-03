@@ -23,7 +23,8 @@
          so paths can't break the way ../ and / paths did before -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
     {% block styles %}
-    <!-- Each page adds its own stylesheet here -->
+    <!-- Inner pages: the shared styles, then the page's own file -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
     {% endblock %}
 
     <!-- defer: download now, run after the page has been read -->
@@ -58,16 +59,16 @@
                     <div class="menu-col">
                         <p class="menu-heading">BROWSE BY TEST TYPE</p>
                         <ul class="menu-links menu-links-2col">
-                            <!-- One link per test type -->
+                            <!-- One link per test type: url_for adds ?category=... -->
                             {% for key, name in CATEGORIES.items() %}
-                            <li><a href="#">{{ name | upper }}</a></li>
+                            <li><a href="{{ url_for('labs', category=key) }}">{{ name | upper }}</a></li>
                             {% endfor %}
                         </ul>
                     </div>
                     <div class="menu-col">
                         <p class="menu-heading">DIRECTORY</p>
                         <ul class="menu-links">
-                            <li><a href="#">ALL LABS</a></li>
+                            <li><a href="{{ url_for('labs') }}">ALL LABS</a></li>
                             <li><a href="{{ url_for('home', _anchor='how') }}">HOW A REQUEST WORKS</a></li>
                         </ul>
                     </div>
@@ -79,7 +80,7 @@
 
         <div id="logs">
             <a id="log" href="#">SIGN IN</a>
-            <a id="start" class="btn" href="#">START A REQUEST</a>
+            <a id="start" class="btn" href="{{ url_for('labs') }}">START A REQUEST</a>
         </div>
     </nav>
 </header>
@@ -112,7 +113,7 @@
     <div id="right_side">
         <div id="services">
             <h3>SERVICES</h3>
-            <a href="#">Find a lab</a>
+            <a href="{{ url_for('labs') }}">Find a lab</a>
             <a href="{{ url_for('home', _anchor='how') }}">How it works</a>
             <a href="#">Create an account</a>
             <a href="#">Lab portal</a>
@@ -120,7 +121,7 @@
         <div id="test_types">
             <h3>TEST TYPES</h3>
             {% for key, name in CATEGORIES.items() %}
-            <a href="#">{{ name }}</a>
+            <a href="{{ url_for('labs', category=key) }}">{{ name }}</a>
             {% endfor %}
         </div>
     </div>

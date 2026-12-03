@@ -1,0 +1,141 @@
+/* OpenLab: labs marketplace (templates/labs.html)
+   Loaded after home.css and pages.css. home.css already styles the
+   lab cards (.lab-card) and their tags; pages.css styles the form fields
+   inside the filter box. This file lays out the page: filters on the left,
+   results on the right. */
+
+
+/* Two columns: filters and results */
+.catalog {
+    display: grid;
+    /* A fixed 260px column for the filters, the rest for the results.
+       minmax(0, 1fr) lets the results column shrink below the width of its
+       content, so nothing can push the page wider than the screen. */
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 40px;
+    /* Lines the two columns up at the top instead of stretching them. This
+       also matters for "sticky" below: a stretched box can't stick. */
+    align-items: start;
+    padding: 0 5% 88px;
+}
+
+
+/* Filter box */
+
+/* "sticky" scrolls normally until the element reaches the "top" distance,
+   then stays there while the rest of the page keeps scrolling.
+   Bug 1 fix: the header is fixed and 70px tall, so the box has to stop
+   below it. With "top: 0" it slid under the header and the FILTERS title
+   disappeared. 70px header + 24px of space = 94px. */
+.filters {
+    position: sticky;
+    top: 94px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+    padding: 0 18px;
+}
+
+/* <summary> is the clickable title of a <details> box */
+.filters-title {
+    padding: 16px 0;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    /* Hides the small triangle browsers draw next to a <summary> */
+    list-style: none;
+    cursor: pointer;
+}
+
+/* Safari draws the triangle differently and needs this as well */
+.filters-title::-webkit-details-marker {
+    display: none;
+}
+
+.filters-form {
+    display: grid;
+    gap: 22px;
+    padding: 18px 0 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* <fieldset> groups related checkboxes; it has a border and padding by default */
+.filter-group {
+    display: grid;
+    gap: 8px;
+    border: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* <legend> is the title of a <fieldset> */
+.filter-group legend {
+    color: lightgrey;
+    font-size: 13px;
+    padding: 0;
+    margin-bottom: 8px;
+}
+
+
+/* Results */
+
+/* The "6 labs" count and the "Sort by" menu above the cards */
+.catalog-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    /* On narrow screens the sort menu moves under the count */
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.results-count {
+    color: lightgrey;
+    margin: 0;
+}
+
+.sort {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: lightgrey;
+    font-size: 14px;
+}
+
+/* The sort menu is only as wide as its words, not the full width */
+.sort select {
+    width: auto;
+    min-height: 38px;
+}
+
+/* Two cards per row here (the home page has three), since the filters take
+   up some of the width */
+.catalog .lab-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+
+/* Tablets */
+@media (max-width: 1000px) {
+    /* One card per row */
+    .catalog .lab-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Phones */
+@media (max-width: 860px) {
+    /* One column: the filters sit above the results instead of beside them */
+    .catalog {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 0 20px 64px;
+    }
+
+    /* Sticking makes no sense when the box is above the results */
+    .filters {
+        position: static;
+    }
+}

@@ -37,7 +37,7 @@
         <p id="description">Pay labs to run the tests you can't do yourself.<br>
             Send your request, get a price up front, and follow it until the results arrive.</p>
         <div class="hero-actions">
-            <a id="hello" class="btn" href="#">FIND LABS</a>
+            <a id="hello" class="btn" href="{{ url_for('labs') }}">FIND LABS</a>
             <a class="btn btn-ghost" href="#how">HOW IT WORKS</a>
         </div>
     </div>
@@ -51,19 +51,19 @@
 
 {% block content %}
 <!-- Test types
-     Each tile will link to the labs page with that test type ticked.
+     Each tile links to the labs page with that test type already ticked.
      The counts and prices are worked out from labs.json in app.py, so
      they're always right when a lab or price changes. -->
 <section class="section" id="types" aria-labelledby="types-title">
     <div class="section-head">
         <h2 class="section-title" id="types-title">BROWSE BY TEST TYPE</h2>
-        <a class="text-link" href="#">ALL {{ lab_count }} LABS →</a>
+        <a class="text-link" href="{{ url_for('labs') }}">ALL {{ lab_count }} LABS →</a>
     </div>
 
     <ul class="type-grid">
         {% for type in types %}
         <li>
-            <a class="type-tile" href="#">
+            <a class="type-tile" href="{{ url_for('labs', category=type.key) }}">
                 <img src="{{ url_for('static', filename='images/' ~ type.image) }}" alt="">
                 <h3 class="type-name">{{ type.name | upper }}</h3>
                 <p class="type-meta">
@@ -111,7 +111,7 @@
 <section class="section section-ruled" id="featured" aria-labelledby="featured-title">
     <div class="section-head">
         <h2 class="section-title" id="featured-title">LABS TAKING REQUESTS</h2>
-        <a class="text-link" href="#">SEE EVERY LAB →</a>
+        <a class="text-link" href="{{ url_for('labs') }}">SEE EVERY LAB →</a>
     </div>
     <div class="lab-grid">
         {% for lab in featured %}
