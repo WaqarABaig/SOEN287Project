@@ -121,6 +121,7 @@ def template_helpers():
     return {
         "CATEGORIES": CATEGORIES,
         "STATUS_LABELS": STATUS_LABELS,
+        "FEE_PERCENT": FEE_PERCENT,
     }
 
 
@@ -453,20 +454,89 @@ def lab_request_or_404(request_id):
     return req
 
 
-def render_portal(selected_id=None, status=200):
+def render_portal(selected_id=None, form_values=None, form_errors=None, status=200):
     """Only requests sent to this lab"""
     inbox = [r for r in storage.load_requests() if r["lab_id"] == g.user["lab_id"]]
     tabs = tabs_with_counts(LAB_TABS, inbox)
     tab, shown, selected = pick_tab_and_request(tabs, inbox, selected_id)
     customers = {u["id"]: u for u in storage.load_users()}
     return render_template("portal.html", lab=storage.find_lab(g.user["lab_id"]), tabs=tabs, tab=tab,
-                           shown=shown, selected=selected, customers=customers, lab_edition=True), status
+                           shown=shown, selected=selected, customers=customers,
+                           values=form_values or {}, errors=form_errors or {}, lab_edition=True), status
 
 
 @app.route("/portal")
 @auth.login_required("lab")
 def portal():
     return render_portal()
+
+
+@app.route("/portal/requests/<int:request_id>/quote", methods=["POST"])
+@auth.login_required("lab")
+def send_quote(request_id):
+    req = lab_request_or_404(request_id)
+    if req["status"] != "requested":
+        flash("This request has already been answered.")
+        return redirect(url_for("portal", id=request_id))
+    values, clean, errors = validation.validate_quote(request.form)
+    if errors:
+        return portal_with_errors(request_id, values, errors)
+    storage.update_request(request_id, {**clean, "status": "quoted"})
+    flash(f"Quote of {money(clean['quote']['total_cents'])} sent.")
+    return redirect(url_for("portal", id=request_id))
+
+
+@app.route("/portal/requests/<int:request_id>/decline", methods=["POST"])
+@auth.login_required("lab")
+def decline_request(request_id):
+    req = lab_request_or_404(request_id)
+    if req["status"] != "requested":
+        flash("This request has already been answered.")
+        return redirect(url_for("portal", id=request_id))
+    values, errors = validation.validate_decline(request.form)
+    if errors:
+        return portal_with_errors(request_id, values, errors)
+    storage.update_request(request_id, {"status": "declined", "declined_by": "lab",
+                                        "decline_reason": values["reason"]})
+    flash("Request declined. The customer has been told.")
+    return redirect(url_for("portal", id=request_id))
+
+
+@app.route("/portal/requests/<int:request_id>/start", methods=["POST"])
+@auth.login_required("lab")
+def start_request(request_id):
+    req = lab_request_or_404(request_id)
+    if req["status"] != "accepted":
+        flash("Only accepted requests can be started.")
+        return redirect(url_for("portal", id=request_id))
+    storage.update_request(request_id, {"status": "in_progress"})
+    flash("Marked as in progress.")
+    return redirect(url_for("portal", id=request_id))
+
+
+@app.route("/portal/requests/<int:request_id>/deliver", methods=["POST"])
+@auth.login_required("lab")
+def deliver_results(request_id):
+    req = lab_request_or_404(request_id)
+    if req["status"] != "in_progress":
+        flash("Results can only be delivered for a test in progress.")
+        return redirect(url_for("portal", id=request_id))
+    values, errors = validation.validate_results(request.form)
+    if errors:
+        return portal_with_errors(request_id, values, errors)
+    storage.update_request(request_id, {"status": "delivered", "results": values["results"]})
+    flash("Results delivered. The customer can see them now.")
+    return redirect(url_for("portal", id=request_id))
+
+
+def portal_with_errors(request_id, values, errors):
+    """Shows the portal again on this request, with the form's messages.
+
+    Invalid input re-renders the page (no redirect), so the typed values
+    and messages are still there.
+    Status 400 tells the browser the form had a problem.
+    """
+    return render_portal(request_id, values, errors, status=400)
 
 
 """7. Error pages"""

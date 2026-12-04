@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import csrf %}
+{% from "macros.html" import field, error, invalid, csrf %}
 
 {#
     portal.html: the lab portal, at /portal. Only lab accounts reach it.
@@ -7,6 +7,8 @@
     in tabs by what the lab needs to do next:
         lab, tabs, tab, shown, selected   like the customer dashboard
         customers   every user by id, to show who sent each request
+        values, errors   what the lab typed in a form, and the messages,
+                         when a quote or results form had a problem
 #}
 
 {% block title %}Lab portal · OpenLab{% endblock %}
@@ -96,9 +98,41 @@
             </section>
 
             {% if r.status == "requested" %}
+            <!-- Send a quote -->
             <section class="panel panel-strong">
-                <h2 class="panel-title">NEW REQUEST</h2>
-                <p>The customer is waiting for a price and a turnaround.</p>
+                <h2 class="panel-title">SEND A QUOTE</h2>
+                <form class="form" method="POST" action="{{ url_for('send_quote', request_id=r.id) }}" novalidate>
+                    {{ csrf() }}
+                    {# data-fee-percent: forms.js uses it for the live preview below #}
+                    {{ field("price", "Price to the customer, CAD", values, errors, attrs='inputmode="decimal" placeholder="e.g. 450" data-fee-percent="' ~ FEE_PERCENT ~ '"') }}
+                    <!-- forms.js updates these as the lab types. Only a preview: the
+                         server works out the real fee when it shows the quote. -->
+                    <dl class="payout">
+                        <div><dt>OpenLab fee ({{ FEE_PERCENT }}%)</dt><dd id="fee-value">—</dd></div>
+                        <div><dt>Your lab receives</dt><dd id="payout-value">—</dd></div>
+                    </dl>
+                    {{ field("days", "Turnaround in days", values, errors, type="number", attrs='min="1" max="120" inputmode="numeric"') }}
+                    <div class="field">
+                        <label for="note">Note to the customer <span class="optional">(optional)</span></label>
+                        <textarea id="note" name="note" rows="3" maxlength="1000" {{ invalid("note", errors) }} aria-describedby="note-error">{{ values.get("note", "") }}</textarea>
+                        {{ error("note", errors) }}
+                    </div>
+                    <button class="btn btn-block" type="submit">SEND QUOTE</button>
+                </form>
+            </section>
+
+            <!-- Or decline -->
+            <section class="panel">
+                <h2 class="panel-title">CAN'T RUN THIS TEST?</h2>
+                <form class="form" method="POST" action="{{ url_for('decline_request', request_id=r.id) }}" novalidate>
+                    {{ csrf() }}
+                    <div class="field">
+                        <label for="reason">Reason for the customer <span class="optional">(optional)</span></label>
+                        <textarea id="reason" name="reason" rows="2" maxlength="500" {{ invalid("reason", errors) }} aria-describedby="reason-error">{{ values.get("reason", "") }}</textarea>
+                        {{ error("reason", errors) }}
+                    </div>
+                    <button class="btn btn-ghost" type="submit">DECLINE REQUEST</button>
+                </form>
             </section>
 
             {% elif r.status == "quoted" %}
@@ -115,12 +149,24 @@
             <section class="panel panel-strong">
                 <h2 class="panel-title">QUOTE ACCEPTED</h2>
                 <p>The customer accepted your quote of {{ r.quote.total_cents | money }}. Start the test once the sample arrives.</p>
+                <form method="POST" action="{{ url_for('start_request', request_id=r.id) }}">
+                    {{ csrf() }}
+                    <button class="btn" type="submit">MARK AS IN PROGRESS</button>
+                </form>
             </section>
 
             {% elif r.status == "in_progress" %}
             <section class="panel panel-strong">
-                <h2 class="panel-title">TEST UNDER WAY</h2>
-                <p>Due about {{ r.quote.days }} days after the sample arrived.</p>
+                <h2 class="panel-title">POST RESULTS</h2>
+                <form class="form" method="POST" action="{{ url_for('deliver_results', request_id=r.id) }}" novalidate>
+                    {{ csrf() }}
+                    <div class="field">
+                        <label for="results">Results summary</label>
+                        <textarea id="results" name="results" rows="6" maxlength="5000" {{ invalid("results", errors) }} aria-describedby="results-error">{{ values.get("results", "") }}</textarea>
+                        {{ error("results", errors) }}
+                    </div>
+                    <button class="btn btn-block" type="submit">DELIVER RESULTS</button>
+                </form>
             </section>
 
             {% elif r.status == "delivered" %}

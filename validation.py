@@ -173,3 +173,38 @@ def validate_request(form, lab):
         "details": values["details"],
     }
     return values, clean, errors
+
+
+"""Lab portal"""
+
+def validate_quote(form):
+    values = {"price": text(form, "price"), "days": text(form, "days"), "note": text(form, "note")}
+    errors = {}
+    cents = dollars_to_cents(values["price"]) if values["price"] else None
+    if cents is None:
+        errors["price"] = "Enter a price like 450 or 1,250.00 (up to $100,000)."
+    days = whole_number(values["days"])
+    if days is None or not 1 <= days <= 120:
+        errors["days"] = "Enter a whole number of days from 1 to 120."
+    if len(values["note"]) > 1000:
+        errors["note"] = "Use 1000 characters or fewer."
+    clean = None if errors else {"quote": {"total_cents": cents, "days": days}, "note": values["note"]}
+    return values, clean, errors
+
+
+def validate_decline(form):
+    values = {"reason": text(form, "reason")}
+    errors = {}
+    if len(values["reason"]) > 500:
+        errors["reason"] = "Use 500 characters or fewer."
+    return values, errors
+
+
+def validate_results(form):
+    values = {"results": text(form, "results")}
+    errors = {}
+    if len(values["results"]) < 20:
+        errors["results"] = "Write at least 20 characters of results."
+    elif len(values["results"]) > 5000:
+        errors["results"] = "Use 5000 characters or fewer."
+    return values, errors
