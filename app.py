@@ -539,6 +539,15 @@ def portal_with_errors(request_id, values, errors):
     return render_portal(request_id, values, errors, status=400)
 
 
+@app.route("/portal/reset", methods=["POST"])
+@auth.login_required("lab")
+def reset_demo_data():
+    storage.reset_data()
+    auth.log_out()
+    flash("Demo data reset. Sign in again.")
+    return redirect(url_for("lab_login"))
+
+
 """7. Error pages"""
 
 """The app never shows Python's error page to visitors: every error becomes

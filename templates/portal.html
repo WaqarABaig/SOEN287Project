@@ -31,6 +31,11 @@
         <p class="lede">Signed in as {{ g.user.name }} ({{ g.user.email }})</p>
     </div>
     <div class="portal-actions">
+        <!-- Puts the sample data back, for demos -->
+        <form method="POST" action="{{ url_for('reset_demo_data') }}" data-confirm="CLICK AGAIN TO RESET">
+            {{ csrf() }}
+            <button class="link-button" type="submit">Reset demo data</button>
+        </form>
         <form method="POST" action="{{ url_for('logout') }}">
             {{ csrf() }}
             <button class="btn" type="submit">SIGN OUT</button>
