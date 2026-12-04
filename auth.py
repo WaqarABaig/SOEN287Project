@@ -1,6 +1,6 @@
 """Passwords, sign-in sessions and the checks that protect pages.
 
-OpenLab uses session-based authentication (Chapter 9.3): after signing in,
+OpenLab uses session-based authentication: after signing in,
 Flask's `session` remembers the user's id in a signed cookie. The user can
 read that cookie but can't change it, because it's signed with SECRET_KEY,
 which only the server knows. Only the id and role go in the session, never
@@ -15,7 +15,7 @@ from flask import abort, flash, g, redirect, request, session, url_for
 import storage
 
 
-"""Passwords (bcrypt, as in the slides)"""
+"""Passwords (bcrypt)"""
 
 def hash_password(plaintext):
     """bcrypt is slow on purpose (2^12 rounds) and adds a random salt, so
@@ -66,8 +66,8 @@ def login_required(role):
         @login_required("customer")
         def dashboard(): ...
 
-    Like @token_required in the slides, it's a closure: `decorated` remembers
-    the page function `view` and runs the check before calling it.
+    It's a closure: `decorated` remembers the page function `view` and runs
+    the check before calling it.
     """
     def decorator(view):
         """@wraps keeps the function's name, which Flask uses for url_for."""

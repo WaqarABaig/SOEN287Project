@@ -3,16 +3,14 @@
 
 {#
     dashboard.html: My requests, the customer's dashboard, at /dashboard.
-    The route dashboard() passes only this customer's requests (per-user
-    isolation), split into tabs:
+    The route dashboard() passes only this customer's own requests, split
+    into tabs:
         tabs      the four tabs, with how many requests each holds
         tab       the open tab
         shown     the requests in the open tab
         selected  the request whose details are showing, or None
         labs      every lab, by id, to show lab names
     ?tab=quotes opens a tab; ?id=1003 opens a request (only if it's yours).
-
-    Create: request_form.html · Read: this page
 #}
 
 {% block title %}My requests · OpenLab{% endblock %}

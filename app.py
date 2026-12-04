@@ -334,7 +334,7 @@ def new_request(lab_id):
 @app.route("/dashboard")
 @auth.login_required("customer")
 def dashboard():
-    """Per-user data isolation: only this customer's requests, never anyone else's"""
+    """Only this customer's requests, never anyone else's"""
     mine = [r for r in storage.load_requests() if r["customer_id"] == g.user["id"]]
     tabs = tabs_with_counts(CUSTOMER_TABS, mine)
     tab, shown, selected = pick_tab_and_request(tabs, mine)

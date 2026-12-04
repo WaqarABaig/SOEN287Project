@@ -1,6 +1,6 @@
 """Saving and loading OpenLab's data as JSON files.
 
-The course doesn't use SQL databases, so the data lives in three files:
+The app is small, so plain JSON files are enough. The data lives in three:
 
     data/labs.json      the labs, their tests and prices (read only)
     data/users.json     every account: customers and labs

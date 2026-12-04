@@ -1,5 +1,5 @@
 /* Labs marketplace (/labs): filters and sorts the lab cards live, with no
-   page reload. This is the site's main dynamic JavaScript feature.
+   page reload.
 
    Flask has already written one card per lab into the page (labs.html).
    Each card carries what this script needs in data-* attributes:

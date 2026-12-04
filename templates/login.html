@@ -42,7 +42,7 @@
         <button class="btn btn-block" type="submit">SIGN IN</button>
     </form>
 
-    <!-- Only for the course demo. A real site never shows a password. -->
+    <!-- Shown so the demo account is easy to try. A real site never shows a password. -->
     <p class="demo-note">Demo account: waqarbaig@gmail.com / openlab-demo</p>
     <p class="auth-alt">New to OpenLab? <a href="{{ url_for('register', next=next_page or None) }}">Create an account</a></p>
     <p class="auth-alt">Signing in for a lab? <a href="{{ url_for('lab_login') }}">Use the lab portal</a></p>
