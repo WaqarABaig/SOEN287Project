@@ -7,9 +7,6 @@
 
     {{ ... }} prints a value, escaped: < becomes &lt;, so text typed by users
     can never run as HTML (XSS). {% ... %} runs logic like if and for.
-
-    Links to pages that aren't built in Flask yet point to "#" for now.
-    Each one switches to url_for(...) when its page is added.
 #}
 <html lang="en">
 <head>
@@ -86,13 +83,7 @@
             {% if g.user and g.user.role == "customer" %}
             <a id="log" href="{{ url_for('dashboard') }}">MY REQUESTS</a>
             {% elif g.user and g.user.role == "lab" %}
-            <!-- For now SIGN OUT sits here for labs. It moves to the lab
-                 portal once it's built. Signing out changes something, so
-                 it's a POST form, not a link. -->
-            <form method="POST" action="{{ url_for('logout') }}" style="display: contents">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button id="log" type="submit" style="background: none; border: 0; font-family: inherit; font-size: inherit; cursor: pointer">SIGN OUT</button>
-            </form>
+            <a id="log" href="{{ url_for('portal') }}">LAB PORTAL</a>
             {% else %}
             <a id="log" href="{{ url_for('login') }}">SIGN IN</a>
             {% endif %}

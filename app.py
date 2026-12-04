@@ -8,7 +8,8 @@ The file is organised in sections:
     3. Public pages (no sign-in needed)
     4. Accounts: register, sign in, sign out
     5. Customer pages: request a test, My requests
-    6. Error pages
+    6. Lab portal
+    7. Error pages
 """
 import os
 import secrets
@@ -67,6 +68,12 @@ CUSTOMER_TABS = [
     ("waiting", "WAITING", ["requested"]),
     ("quotes", "QUOTES", ["quoted"]),
     ("active", "IN PROGRESS", ["accepted", "in_progress"]),
+    ("closed", "CLOSED", ["delivered", "declined"]),
+]
+LAB_TABS = [
+    ("new", "TO QUOTE", ["requested"]),
+    ("waiting", "WAITING", ["quoted"]),
+    ("active", "TO RUN", ["accepted", "in_progress"]),
     ("closed", "CLOSED", ["delivered", "declined"]),
 ]
 
@@ -248,7 +255,7 @@ def sign_in_page(role):
     """Customer sign-in (/login) and lab sign-in (/lab/login) work the same
     way, so both routes use this function."""
     if g.user:
-        return redirect(url_for("dashboard" if g.user["role"] == "customer" else "home"))
+        return redirect(url_for("portal" if g.user["role"] == "lab" else "dashboard"))
     next_page = request.args.get("next", "")
     values, errors, form_error = {}, {}, None
 
@@ -267,8 +274,7 @@ def sign_in_page(role):
                               "This is a lab account. Sign in through the lab portal.")
             else:
                 auth.log_in(user)
-                flash(f"Signed in as {user['name']}.")
-                fallback = url_for("dashboard" if role == "customer" else "home")
+                fallback = url_for("portal" if role == "lab" else "dashboard")
                 return redirect(next_page if auth.is_safe_next(next_page) else fallback)
 
     template = "lab_login.html" if role == "lab" else "login.html"
@@ -288,8 +294,8 @@ def lab_login():
 
 @app.route("/logout", methods=["POST"])
 def logout():
-    """POST only, so another site can't sign you out with a link or an
-    <img> tag
+    """POST only (with the CSRF token), so another site can't sign you out
+    with a link or an <img> tag
     """
     was_lab = g.user is not None and g.user["role"] == "lab"
     auth.log_out()
@@ -424,7 +430,33 @@ def dashboard():
                            selected=selected, labs=labs, has_any=bool(mine))
 
 
-"""6. Error pages"""
+"""6. Lab portal"""
+
+def lab_request_or_404(request_id):
+    """A request sent to the signed-in lab, or 404 for any other lab's."""
+    req = storage.find_request(request_id)
+    if req is None or req["lab_id"] != g.user["lab_id"]:
+        abort(404)
+    return req
+
+
+def render_portal(selected_id=None, status=200):
+    """Only requests sent to this lab"""
+    inbox = [r for r in storage.load_requests() if r["lab_id"] == g.user["lab_id"]]
+    tabs = tabs_with_counts(LAB_TABS, inbox)
+    tab, shown, selected = pick_tab_and_request(tabs, inbox, selected_id)
+    customers = {u["id"]: u for u in storage.load_users()}
+    return render_template("portal.html", lab=storage.find_lab(g.user["lab_id"]), tabs=tabs, tab=tab,
+                           shown=shown, selected=selected, customers=customers, lab_edition=True), status
+
+
+@app.route("/portal")
+@auth.login_required("lab")
+def portal():
+    return render_portal()
+
+
+"""7. Error pages"""
 
 """The app never shows Python's error page to visitors: every error becomes
 a normal page with the site's header and a way back.

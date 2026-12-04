@@ -1,7 +1,9 @@
 /* OpenLab header behaviour, loaded by every page (from base.html).
    The pages still work without this file: the dropdown opens on hover with a
    mouse, and every link goes where it should. This adds clicking and tapping,
-   the phone menu, and a few small touches. */
+   the phone menu, and a few small touches.
+   Whether someone is signed in is decided by Flask now: base.html shows
+   SIGN IN, MY REQUESTS or LAB PORTAL straight from the session. */
 
 document.addEventListener("DOMContentLoaded", () => {
     const header = document.getElementById("site-header");

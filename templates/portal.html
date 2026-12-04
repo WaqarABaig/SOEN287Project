@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+
+{#
+    portal.html: the lab portal, at /portal. Only lab accounts reach it.
+    The route render_portal() in app.py passes only requests sent to this lab,
+    in tabs by what the lab needs to do next:
+        lab, tabs, tab, shown, selected   like the customer dashboard
+        customers   every user by id, to show who sent each request
+#}
+
+{% block title %}Lab portal · OpenLab{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/forms.js') }}" defer></script>
+{% endblock %}
+
+{% block flashes %}{% endblock %}
+
+{% block content %}
+<section class="portal-bar">
+    <div>
+        <h1 class="page-title">{{ lab.name | upper }}</h1>
+        <p class="lede">Signed in as {{ g.user.name }} ({{ g.user.email }})</p>
+    </div>
+    <div class="portal-actions">
+        <form method="POST" action="{{ url_for('logout') }}">
+            {{ csrf() }}
+            <button class="btn" type="submit">SIGN OUT</button>
+        </form>
+    </div>
+</section>
+
+{% with messages = get_flashed_messages() %}
+{% for message in messages %}
+<p class="banner" role="status">{{ message }}</p>
+{% endfor %}
+{% endwith %}
+
+<div class="portal">
+    <!-- Left: tabs and the inbox -->
+    <section aria-label="Requests">
+        <div class="tabs" role="tablist">
+            {% for t in tabs %}
+            <a class="tab" role="tab" aria-selected="{{ 'true' if t.key == tab.key else 'false' }}"
+               href="{{ url_for('portal', tab=t.key) }}">{{ t.label }}<span class="tab-count">{{ t.count }}</span></a>
+            {% endfor %}
+        </div>
+        <ul class="inbox-list">
+            {% for r in shown %}
+            {% set customer = customers.get(r.customer_id) %}
+            <li>
+                <a class="inbox-item {% if selected and selected.id == r.id %}selected{% endif %}"
+                   href="{{ url_for('portal', id=r.id) }}">
+                    <span class="inbox-method">{{ r.method }}</span>
+                    <span class="inbox-meta">{{ customer.name if customer else "Unknown customer" }} · needed by {{ r.deadline | nice_date }}</span>
+                    <span class="status status-{{ r.status }}">{{ "New request" if r.status == "requested" else STATUS_LABELS[r.status] }}</span>
+                </a>
+            </li>
+            {% else %}
+            <li class="empty">Nothing here right now.</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <!-- Right: the chosen request -->
+    <section aria-live="polite">
+        {% if not selected %}
+        <p class="select-prompt">Choose a request to see its details.</p>
+        {% else %}
+        {% set r = selected %}
+        {% set customer = customers.get(r.customer_id) %}
+        <div class="panel-stack">
+            <section class="panel">
+                <div class="panel-head">
+                    <h2 class="panel-title">{{ r.method | upper }}</h2>
+                    <span class="status status-{{ r.status }}">{{ "New request" if r.status == "requested" else STATUS_LABELS[r.status] }}</span>
+                </div>
+                <p class="muted">{{ customer.name if customer else "Unknown customer" }} · request {{ r.id }} · needed by {{ r.deadline | nice_date }}</p>
+            </section>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
