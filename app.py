@@ -54,6 +54,9 @@ app.config.update(
 
 storage.ensure_data_files()
 
+"""OpenLab keeps 12% of each quote; the lab receives the rest."""
+FEE_PERCENT = 12
+
 STATUS_LABELS = {
     "requested": "Waiting for quote",
     "quoted": "Quoted",
@@ -143,6 +146,16 @@ def nice_date(iso_text):
     except (TypeError, ValueError):
         return iso_text or "—"
     return f"{d.strftime('%b')} {d.day}, {d.year}"
+
+
+def fee_for(cents):
+    return round(cents * FEE_PERCENT / 100)
+
+
+@app.template_filter("lab_share")
+def lab_share(cents):
+    """What the lab receives from a quote: the price minus OpenLab's fee."""
+    return cents - fee_for(cents)
 
 
 def starting_price(lab):

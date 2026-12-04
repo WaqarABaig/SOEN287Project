@@ -1,0 +1,34 @@
+/* OpenLab: lab portal (templates/portal.html)
+   Loaded after home.css and pages.css. The tabs, list, panels and
+   status badges are shared with the customer dashboard and live in
+   pages.css. This file only holds the parts only labs see. */
+
+
+/* Fee and payout under the price box */
+
+/* "OpenLab fee (12%)" and "Your lab receives", updated as the lab types */
+.payout {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 12px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 14px;
+}
+
+/* Each row: label on the left, amount on the right */
+.payout > div {
+    display: flex;
+    justify-content: space-between;
+}
+
+.payout dt {
+    color: lightgrey;
+}
+
+.payout dd {
+    margin: 0;
+    /* Every digit gets the same width, so numbers don't wiggle as they change */
+    font-variant-numeric: tabular-nums;
+}

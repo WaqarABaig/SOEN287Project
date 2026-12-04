@@ -11,6 +11,11 @@
 
 {% block title %}Lab portal · OpenLab{% endblock %}
 
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/portal.css') }}">
+{% endblock %}
+
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/forms.js') }}" defer></script>
 {% endblock %}
@@ -76,8 +81,63 @@
                     <h2 class="panel-title">{{ r.method | upper }}</h2>
                     <span class="status status-{{ r.status }}">{{ "New request" if r.status == "requested" else STATUS_LABELS[r.status] }}</span>
                 </div>
-                <p class="muted">{{ customer.name if customer else "Unknown customer" }} · request {{ r.id }} · needed by {{ r.deadline | nice_date }}</p>
+                <dl class="facts">
+                    <div><dt>Customer</dt><dd>{{ customer.name if customer else "Unknown" }}{% if r.organization %}, {{ r.organization }}{% endif %}</dd></div>
+                    <div><dt>Email</dt><dd>{{ customer.email if customer else "—" }}</dd></div>
+                    <div><dt>Request ID</dt><dd>{{ r.id }}</dd></div>
+                    <div><dt>Received</dt><dd>{{ r.received | nice_date }}</dd></div>
+                    <div><dt>Test type</dt><dd>{{ CATEGORIES[r.category] }}</dd></div>
+                    <div><dt>Material</dt><dd>{{ r.material }}</dd></div>
+                    <div><dt>Samples</dt><dd>{{ r.quantity }}</dd></div>
+                    <div><dt>Needed by</dt><dd>{{ r.deadline | nice_date }}</dd></div>
+                    <div><dt>Budget</dt><dd>{{ r.budget_cents | money if r.budget_cents else "Not given" }}</dd></div>
+                    <div><dt>Details</dt><dd>{{ r.details }}</dd></div>
+                </dl>
             </section>
+
+            {% if r.status == "requested" %}
+            <section class="panel panel-strong">
+                <h2 class="panel-title">NEW REQUEST</h2>
+                <p>The customer is waiting for a price and a turnaround.</p>
+            </section>
+
+            {% elif r.status == "quoted" %}
+            <section class="panel">
+                <h2 class="panel-title">WAITING FOR THE CUSTOMER</h2>
+                <dl class="facts">
+                    <div><dt>Your quote</dt><dd>{{ r.quote.total_cents | money }}</dd></div>
+                    <div><dt>Your lab receives</dt><dd>{{ r.quote.total_cents | lab_share | money }}</dd></div>
+                    <div><dt>Turnaround</dt><dd>{{ r.quote.days }} days</dd></div>
+                </dl>
+            </section>
+
+            {% elif r.status == "accepted" %}
+            <section class="panel panel-strong">
+                <h2 class="panel-title">QUOTE ACCEPTED</h2>
+                <p>The customer accepted your quote of {{ r.quote.total_cents | money }}. Start the test once the sample arrives.</p>
+            </section>
+
+            {% elif r.status == "in_progress" %}
+            <section class="panel panel-strong">
+                <h2 class="panel-title">TEST UNDER WAY</h2>
+                <p>Due about {{ r.quote.days }} days after the sample arrived.</p>
+            </section>
+
+            {% elif r.status == "delivered" %}
+            <section class="panel">
+                <h2 class="panel-title">RESULTS DELIVERED</h2>
+                <p class="report-text">{{ r.results }}</p>
+                <dl class="facts">
+                    <div><dt>Paid to your lab</dt><dd>{{ r.quote.total_cents | lab_share | money }}</dd></div>
+                </dl>
+            </section>
+
+            {% elif r.status == "declined" %}
+            <section class="panel">
+                <h2 class="panel-title">{{ "DECLINED BY THE CUSTOMER" if r.declined_by == "customer" else "DECLINED" }}</h2>
+                <p>{{ r.decline_reason or "No reason was given." }}</p>
+            </section>
+            {% endif %}
         </div>
         {% endif %}
     </section>
