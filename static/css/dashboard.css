@@ -1,0 +1,28 @@
+/* OpenLab: customer dashboard (templates/dashboard.html)
+   Loaded after home.css and pages.css. Almost everything on this
+   page (the tabs, list, panels and status badges) is shared with the lab
+   portal and lives in pages.css. This file only holds what's different. */
+
+
+/* The secondary button (WITHDRAW, DECLINE) has a softer border than the
+   main one, so the main action stands out */
+.panel .btn-ghost {
+    border-color: rgba(255, 255, 255, 0.4);
+    color: lightgrey;
+}
+
+.panel .btn-ghost:hover {
+    color: black;
+}
+
+/* Links like "FIND ANOTHER LAB →" inside a panel. .text-link comes from
+   home.css; this only adds space above it. */
+.panel .text-link {
+    display: inline-block;
+    margin-top: 4px;
+}
+
+/* "Find a lab" inside the empty-list message */
+.empty a {
+    color: white;
+}

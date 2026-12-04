@@ -15,6 +15,11 @@
 
 {% block title %}My requests · OpenLab{% endblock %}
 
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/forms.js') }}" defer></script>
 {% endblock %}
@@ -86,8 +91,73 @@
                     <h2 class="panel-title">{{ r.method | upper }}</h2>
                     <span class="status status-{{ r.status }}">{{ STATUS_LABELS[r.status] }}</span>
                 </div>
-                <p class="muted">{{ labs[r.lab_id].name if r.lab_id in labs else "Unknown lab" }} · request {{ r.id }} · needed by {{ r.deadline | nice_date }}</p>
+                <dl class="facts">
+                    <div><dt>Lab</dt><dd>{{ labs[r.lab_id].name if r.lab_id in labs else "Unknown lab" }}</dd></div>
+                    <div><dt>Request ID</dt><dd>{{ r.id }}</dd></div>
+                    <div><dt>Sent</dt><dd>{{ r.received | nice_date }}</dd></div>
+                    <div><dt>Test type</dt><dd>{{ CATEGORIES[r.category] }}</dd></div>
+                    <div><dt>Material</dt><dd>{{ r.material }}</dd></div>
+                    <div><dt>Samples</dt><dd>{{ r.quantity }}</dd></div>
+                    <div><dt>Needed by</dt><dd>{{ r.deadline | nice_date }}</dd></div>
+                    <div><dt>Budget</dt><dd>{{ r.budget_cents | money if r.budget_cents else "Not given" }}</dd></div>
+                    <div><dt>Details</dt><dd>{{ r.details }}</dd></div>
+                </dl>
             </section>
+
+            {# What the customer can do depends on the status #}
+            {% if r.status == "requested" %}
+            <section class="panel">
+                <h2 class="panel-title">WAITING FOR A QUOTE</h2>
+                <p>The lab is reviewing your request.</p>
+            </section>
+
+            {% elif r.status == "quoted" %}
+            <section class="panel panel-strong">
+                <h2 class="panel-title">QUOTE FROM THE LAB</h2>
+                <dl class="facts">
+                    <div><dt>Price</dt><dd>{{ r.quote.total_cents | money }}</dd></div>
+                    <div><dt>Turnaround</dt><dd>{{ r.quote.days }} days after your sample arrives</dd></div>
+                    <div><dt>Note from the lab</dt><dd>{{ r.note or "None" }}</dd></div>
+                </dl>
+            </section>
+
+            {% elif r.status == "accepted" %}
+            <section class="panel panel-strong">
+                <h2 class="panel-title">SEND YOUR SAMPLE</h2>
+                <p>{{ labs[r.lab_id].sample_instructions if r.lab_id in labs else "" }}</p>
+                <dl class="facts">
+                    <div><dt>Write on the package</dt><dd>Request {{ r.id }}</dd></div>
+                    <div><dt>Paid</dt><dd>{{ r.quote.total_cents | money }}, held by OpenLab</dd></div>
+                </dl>
+            </section>
+
+            {% elif r.status == "in_progress" %}
+            <section class="panel panel-strong">
+                <h2 class="panel-title">TEST UNDER WAY</h2>
+                <p>The lab has your sample and is running the test. Expect results in about {{ r.quote.days }} days.</p>
+            </section>
+
+            {% elif r.status == "delivered" %}
+            <section class="panel panel-strong">
+                <h2 class="panel-title">YOUR RESULTS</h2>
+                {# {{ }} escapes the lab's text, so it can't inject HTML here #}
+                <p class="report-text">{{ r.results }}</p>
+                <dl class="facts">
+                    <div><dt>Paid</dt><dd>{{ r.quote.total_cents | money }}</dd></div>
+                </dl>
+            </section>
+
+            {% elif r.status == "declined" %}
+            <section class="panel">
+                <h2 class="panel-title">DECLINED</h2>
+                {% if r.declined_by == "customer" %}
+                <p>You declined this quote.</p>
+                {% else %}
+                <p>The lab couldn't take this request. {{ r.decline_reason or "No reason was given." }}</p>
+                {% endif %}
+                <a class="text-link" href="{{ url_for('labs', category=r.category) }}">FIND ANOTHER LAB →</a>
+            </section>
+            {% endif %}
         </div>
         {% endif %}
     </section>
