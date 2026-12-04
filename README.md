@@ -50,6 +50,9 @@ Then open http://127.0.0.1:5000.
 
 Without `SECRET_KEY`, the app still runs with a temporary key, but everyone is signed out whenever it restarts. Debug mode is off unless you set `FLASK_DEBUG=1`, which should only ever be used on your own computer.
 
+### Deployed site URL
+To access it online, go on https://waqar613.pythonanywhere.com/
+
 ## Demo accounts
 
 | Who | Email | Password | Sign in at |
