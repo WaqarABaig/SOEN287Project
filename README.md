@@ -4,7 +4,7 @@ A marketplace where engineers, researchers and startups pay labs to run one-off 
 
 SOEN 287 course project, Fall 2026.
 
-- **Team:** Waqar Abbas Baig
+- **Team (solo):** Waqar Abbas Baig
 - **Tech stack:** HTML5, CSS, JavaScript (front end) · Python with Flask, Jinja2 templates (back end) · bcrypt (password hashing) · JSON files (storage)
 
 ## Features
