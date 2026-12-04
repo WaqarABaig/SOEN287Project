@@ -299,6 +299,18 @@ def logout():
 
 """5. Customer pages"""
 
+def own_request_or_404(request_id):
+    """The signed-in customer's request with this id.
+
+    If the request belongs to someone else, the answer is 404, exactly as
+    if it didn't exist, so ids can't be probed.
+    """
+    req = storage.find_request(request_id)
+    if req is None or req["customer_id"] != g.user["id"]:
+        abort(404)
+    return req
+
+
 @app.route("/labs/<lab_id>/request", methods=["GET", "POST"])
 @auth.login_required("customer")
 def new_request(lab_id):
@@ -329,6 +341,75 @@ def new_request(lab_id):
 
     return render_template("request_form.html", lab=lab, values=values, errors=errors,
                            editing=None, earliest=(date.today() + timedelta(days=1)).isoformat())
+
+
+@app.route("/requests/<int:request_id>/edit", methods=["GET", "POST"])
+@auth.login_required("customer")
+def edit_request(request_id):
+    req = own_request_or_404(request_id)
+    lab = storage.find_lab(req["lab_id"])
+    if req["status"] != "requested" or lab is None:
+        flash("This request can no longer be changed: the lab has already replied.")
+        return redirect(url_for("dashboard", id=request_id))
+
+    test_index = next((i for i, t in enumerate(lab["tests"]) if t["name"] == req["method"]), 0)
+    values = {
+        "test": str(test_index),
+        "material": req["material"],
+        "quantity": str(req["quantity"]),
+        "deadline": req["deadline"],
+        "budget": f"{req['budget_cents'] / 100:.2f}" if req["budget_cents"] else "",
+        "organization": req["organization"],
+        "details": req["details"],
+    }
+    errors = {}
+
+    if request.method == "POST":
+        values, clean, errors = validation.validate_request(request.form, lab)
+        if not errors:
+            storage.update_request(request_id, clean)
+            flash("Your changes were saved.")
+            return redirect(url_for("dashboard", id=request_id))
+
+    return render_template("request_form.html", lab=lab, values=values, errors=errors,
+                           editing=req, earliest=(date.today() + timedelta(days=1)).isoformat())
+
+
+@app.route("/requests/<int:request_id>/withdraw", methods=["POST"])
+@auth.login_required("customer")
+def withdraw_request(request_id):
+    req = own_request_or_404(request_id)
+    if req["status"] != "requested":
+        flash("This request can no longer be withdrawn: the lab has already replied.")
+        return redirect(url_for("dashboard", id=request_id))
+    storage.delete_request(request_id)
+    flash(f'Your request for "{req["method"]}" was withdrawn.')
+    return redirect(url_for("dashboard", tab="waiting"))
+
+
+@app.route("/requests/<int:request_id>/accept", methods=["POST"])
+@auth.login_required("customer")
+def accept_quote(request_id):
+    req = own_request_or_404(request_id)
+    if req["status"] != "quoted":
+        flash("There's no quote to accept on this request.")
+        return redirect(url_for("dashboard", id=request_id))
+    storage.update_request(request_id, {"status": "accepted", "accepted_on": date.today().isoformat()})
+    flash("Quote accepted. Send your sample using the instructions below.")
+    return redirect(url_for("dashboard", id=request_id))
+
+
+@app.route("/requests/<int:request_id>/decline", methods=["POST"])
+@auth.login_required("customer")
+def decline_quote(request_id):
+    req = own_request_or_404(request_id)
+    if req["status"] != "quoted":
+        flash("There's no quote to decline on this request.")
+        return redirect(url_for("dashboard", id=request_id))
+    storage.update_request(request_id, {"status": "declined", "declined_by": "customer",
+                                        "decline_reason": "The customer declined the quote."})
+    flash("You declined the quote. The lab has been told.")
+    return redirect(url_for("dashboard", id=request_id))
 
 
 @app.route("/dashboard")

@@ -108,7 +108,15 @@
             {% if r.status == "requested" %}
             <section class="panel">
                 <h2 class="panel-title">WAITING FOR A QUOTE</h2>
-                <p>The lab is reviewing your request.</p>
+                <p>The lab is reviewing your request. You can still change it or withdraw it until they send a quote.</p>
+                <div class="panel-actions">
+                    <a class="btn" href="{{ url_for('edit_request', request_id=r.id) }}">EDIT REQUEST</a>
+                    <!-- data-confirm: forms.js asks for a second click first -->
+                    <form method="POST" action="{{ url_for('withdraw_request', request_id=r.id) }}" data-confirm="CLICK AGAIN TO WITHDRAW">
+                        {{ csrf() }}
+                        <button class="btn btn-ghost" type="submit">WITHDRAW</button>
+                    </form>
+                </div>
             </section>
 
             {% elif r.status == "quoted" %}
@@ -119,6 +127,17 @@
                     <div><dt>Turnaround</dt><dd>{{ r.quote.days }} days after your sample arrives</dd></div>
                     <div><dt>Note from the lab</dt><dd>{{ r.note or "None" }}</dd></div>
                 </dl>
+                <p class="muted">Accepting holds the payment with OpenLab. The lab is only paid once your results are delivered.</p>
+                <div class="panel-actions">
+                    <form method="POST" action="{{ url_for('accept_quote', request_id=r.id) }}">
+                        {{ csrf() }}
+                        <button class="btn" type="submit">ACCEPT QUOTE</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('decline_quote', request_id=r.id) }}" data-confirm="CLICK AGAIN TO DECLINE">
+                        {{ csrf() }}
+                        <button class="btn btn-ghost" type="submit">DECLINE</button>
+                    </form>
+                </div>
             </section>
 
             {% elif r.status == "accepted" %}
