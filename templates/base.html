@@ -83,10 +83,12 @@
         <div id="logs">
             <!-- g.user is the signed-in account (loaded from the session in
                  auth.py), or None. The server decides what to show. -->
-            {% if g.user %}
-            <!-- For now SIGN OUT sits here. It moves to the My requests and
-                 lab portal pages once they're built. Signing out changes
-                 something, so it's a POST form, not a link. -->
+            {% if g.user and g.user.role == "customer" %}
+            <a id="log" href="{{ url_for('dashboard') }}">MY REQUESTS</a>
+            {% elif g.user and g.user.role == "lab" %}
+            <!-- For now SIGN OUT sits here for labs. It moves to the lab
+                 portal once it's built. Signing out changes something, so
+                 it's a POST form, not a link. -->
             <form method="POST" action="{{ url_for('logout') }}" style="display: contents">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button id="log" type="submit" style="background: none; border: 0; font-family: inherit; font-size: inherit; cursor: pointer">SIGN OUT</button>

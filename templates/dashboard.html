@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+
+{#
+    dashboard.html: My requests, the customer's dashboard, at /dashboard.
+    The route dashboard() passes only this customer's requests (per-user
+    isolation), split into tabs:
+        tabs      the four tabs, with how many requests each holds
+        tab       the open tab
+        shown     the requests in the open tab
+        selected  the request whose details are showing, or None
+        labs      every lab, by id, to show lab names
+    ?tab=quotes opens a tab; ?id=1003 opens a request (only if it's yours).
+
+    Create: request_form.html · Read: this page
+#}
+
+{% block title %}My requests · OpenLab{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/forms.js') }}" defer></script>
+{% endblock %}
+
+{# The messages go below the title bar on this page #}
+{% block flashes %}{% endblock %}
+
+{% block content %}
+<section class="portal-bar">
+    <div>
+        <h1 class="page-title">MY REQUESTS</h1>
+        <p class="lede">Signed in as {{ g.user.name }} ({{ g.user.email }})</p>
+    </div>
+    <div class="portal-actions">
+        <a class="btn" href="{{ url_for('labs') }}">NEW REQUEST</a>
+        <!-- Signing out changes something, so it's a POST form with the CSRF token -->
+        <form method="POST" action="{{ url_for('logout') }}">
+            {{ csrf() }}
+            <button class="btn btn-ghost" type="submit">SIGN OUT</button>
+        </form>
+    </div>
+</section>
+
+{% with messages = get_flashed_messages() %}
+{% for message in messages %}
+<p class="banner" role="status">{{ message }}</p>
+{% endfor %}
+{% endwith %}
+
+<div class="portal">
+    <!-- Left: tabs and the list -->
+    <section aria-label="Your requests">
+        <!-- Each tab is a link: the server shows the right list -->
+        <div class="tabs" role="tablist">
+            {% for t in tabs %}
+            <a class="tab" role="tab" aria-selected="{{ 'true' if t.key == tab.key else 'false' }}"
+               href="{{ url_for('dashboard', tab=t.key) }}">{{ t.label }}<span class="tab-count">{{ t.count }}</span></a>
+            {% endfor %}
+        </div>
+        <ul class="inbox-list">
+            {% for r in shown %}
+            <li>
+                <a class="inbox-item {% if selected and selected.id == r.id %}selected{% endif %}"
+                   href="{{ url_for('dashboard', id=r.id) }}">
+                    <span class="inbox-method">{{ r.method }}</span>
+                    <span class="inbox-meta">{{ labs[r.lab_id].name if r.lab_id in labs else "Unknown lab" }} · needed by {{ r.deadline | nice_date }}</span>
+                    <span class="status status-{{ r.status }}">{{ STATUS_LABELS[r.status] }}</span>
+                </a>
+            </li>
+            {% else %}
+            {# {% for %} ... {% else %}: shown when the list is empty #}
+            <li class="empty">
+                {% if has_any %}Nothing here right now.
+                {% else %}No requests yet. <a href="{{ url_for('labs') }}">Find a lab</a> to send your first one.{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <!-- Right: the chosen request -->
+    <section aria-live="polite">
+        {% if not selected %}
+        <p class="select-prompt">Choose a request to see its details.</p>
+        {% else %}
+        {% set r = selected %}
+        <div class="panel-stack">
+            <section class="panel">
+                <div class="panel-head">
+                    <h2 class="panel-title">{{ r.method | upper }}</h2>
+                    <span class="status status-{{ r.status }}">{{ STATUS_LABELS[r.status] }}</span>
+                </div>
+                <p class="muted">{{ labs[r.lab_id].name if r.lab_id in labs else "Unknown lab" }} · request {{ r.id }} · needed by {{ r.deadline | nice_date }}</p>
+            </section>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

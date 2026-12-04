@@ -7,7 +7,7 @@ The file is organised in sections:
     2. Things every page and template can use
     3. Public pages (no sign-in needed)
     4. Accounts: register, sign in, sign out
-    5. Customer pages: request a test
+    5. Customer pages: request a test, My requests
     6. Error pages
 """
 import os
@@ -53,6 +53,23 @@ app.config.update(
 
 storage.ensure_data_files()
 
+STATUS_LABELS = {
+    "requested": "Waiting for quote",
+    "quoted": "Quoted",
+    "accepted": "Accepted",
+    "in_progress": "In progress",
+    "delivered": "Results delivered",
+    "declined": "Declined",
+}
+
+"""Tabs on My requests and the lab portal: each tab shows some statuses"""
+CUSTOMER_TABS = [
+    ("waiting", "WAITING", ["requested"]),
+    ("quotes", "QUOTES", ["quoted"]),
+    ("active", "IN PROGRESS", ["accepted", "in_progress"]),
+    ("closed", "CLOSED", ["delivered", "declined"]),
+]
+
 CATEGORY_IMAGES = {
     "mechanical": "mechanical.png",
     "materials": "material.png",
@@ -93,6 +110,7 @@ def template_helpers():
     """Everything returned here can be used in every template."""
     return {
         "CATEGORIES": CATEGORIES,
+        "STATUS_LABELS": STATUS_LABELS,
     }
 
 
@@ -110,6 +128,16 @@ def money_short(cents):
     return f"${cents // 100:,}" if cents % 100 == 0 else money(cents)
 
 
+@app.template_filter("nice_date")
+def nice_date(iso_text):
+    """{{ "2026-12-14" | nice_date }} shows Dec 14, 2026."""
+    try:
+        d = date.fromisoformat(iso_text)
+    except (TypeError, ValueError):
+        return iso_text or "—"
+    return f"{d.strftime('%b')} {d.day}, {d.year}"
+
+
 def starting_price(lab):
     return min(test["from_cents"] for test in lab["tests"])
 
@@ -121,6 +149,37 @@ def fastest_days(lab):
 def lab_card(lab):
     """The values a lab card shows, used by the home page and the catalogue."""
     return {**lab, "from_cents": starting_price(lab), "fastest_days": fastest_days(lab)}
+
+
+def tabs_with_counts(tabs, requests):
+    return [
+        {"key": key, "label": label, "statuses": statuses,
+         "count": sum(1 for r in requests if r["status"] in statuses)}
+        for key, label, statuses in tabs
+    ]
+
+
+def pick_tab_and_request(tabs, requests, selected_id=None):
+    """Which tab and which request a list page shows, from ?tab= and ?id=.
+
+    ?id= only ever matches a request from `requests`, which is already
+    limited to this user's own. Typing someone else's id shows nothing.
+    """
+    if selected_id is None:
+        """type=int: "abc" becomes None instead of crashing."""
+        selected_id = request.args.get("id", type=int)
+    selected = next((r for r in requests if r["id"] == selected_id), None)
+    tab_keys = [t["key"] for t in tabs]
+    if selected:
+        tab = next(t for t in tabs if selected["status"] in t["statuses"])
+    elif request.args.get("tab") in tab_keys:
+        tab = next(t for t in tabs if t["key"] == request.args["tab"])
+    else:
+        """The first tab with something in it"""
+        tab = next((t for t in tabs if t["count"]), tabs[0])
+    shown = sorted((r for r in requests if r["status"] in tab["statuses"]),
+                   key=lambda r: r["received"], reverse=True)
+    return tab, shown, selected
 
 
 """3. Public pages"""
@@ -180,7 +239,7 @@ def register():
             auth.log_in(user)
             flash(f"Welcome to OpenLab, {user['name']}.")
             """Post/Redirect/Get: refreshing the next page won't resubmit the form"""
-            return redirect(next_page if auth.is_safe_next(next_page) else url_for("home"))
+            return redirect(next_page if auth.is_safe_next(next_page) else url_for("dashboard"))
 
     return render_template("register.html", values=values, errors=errors, next_page=next_page)
 
@@ -189,7 +248,7 @@ def sign_in_page(role):
     """Customer sign-in (/login) and lab sign-in (/lab/login) work the same
     way, so both routes use this function."""
     if g.user:
-        return redirect(url_for("home"))
+        return redirect(url_for("dashboard" if g.user["role"] == "customer" else "home"))
     next_page = request.args.get("next", "")
     values, errors, form_error = {}, {}, None
 
@@ -209,7 +268,8 @@ def sign_in_page(role):
             else:
                 auth.log_in(user)
                 flash(f"Signed in as {user['name']}.")
-                return redirect(next_page if auth.is_safe_next(next_page) else url_for("home"))
+                fallback = url_for("dashboard" if role == "customer" else "home")
+                return redirect(next_page if auth.is_safe_next(next_page) else fallback)
 
     template = "lab_login.html" if role == "lab" else "login.html"
     return render_template(template, values=values, errors=errors, form_error=form_error,
@@ -264,11 +324,23 @@ def new_request(lab_id):
                 "declined_by": None,
                 "decline_reason": "",
             })
-            flash(f"Request #{saved['id']} sent to {lab['name']}. The lab will reply with a quote.")
-            return redirect(url_for("lab_page", lab_id=lab["id"]))
+            flash(f"Request sent to {lab['name']}. You'll see the quote here once the lab replies.")
+            return redirect(url_for("dashboard", id=saved["id"]))
 
     return render_template("request_form.html", lab=lab, values=values, errors=errors,
                            editing=None, earliest=(date.today() + timedelta(days=1)).isoformat())
+
+
+@app.route("/dashboard")
+@auth.login_required("customer")
+def dashboard():
+    """Per-user data isolation: only this customer's requests, never anyone else's"""
+    mine = [r for r in storage.load_requests() if r["customer_id"] == g.user["id"]]
+    tabs = tabs_with_counts(CUSTOMER_TABS, mine)
+    tab, shown, selected = pick_tab_and_request(tabs, mine)
+    labs = {lab["id"]: lab for lab in storage.load_labs()}
+    return render_template("dashboard.html", tabs=tabs, tab=tab, shown=shown,
+                           selected=selected, labs=labs, has_any=bool(mine))
 
 
 """6. Error pages"""
